@@ -1,0 +1,76 @@
+import { useCallback, type PointerEvent, type ReactNode } from 'react'
+import { motion, useAnimationControls } from 'motion/react'
+import { emit } from '@/events/bus'
+import { currentScreen, useApp } from './store'
+
+// Reads the screen at tap time, so a tap is attributed to where it happened.
+export function useTrack(): (target: string) => void {
+  return useCallback((target: string) => {
+    emit({ type: 'ui.tap', target, screen: currentScreen(useApp.getState()).id })
+  }, [])
+}
+
+const WIGGLE = { x: [0, -5, 5, -3, 3, 0], transition: { duration: 0.35 } }
+
+export function Tappable({
+  id,
+  locked = false,
+  onTap,
+  className,
+  children,
+  as = 'button',
+}: {
+  id: string
+  locked?: boolean
+  onTap?: () => void
+  className?: string
+  children: ReactNode
+  as?: 'button' | 'div'
+}) {
+  const track = useTrack()
+  const controls = useAnimationControls()
+
+  const handleClick = () => {
+    track(id)
+    if (locked) {
+      useApp.getState().tapLocked(id)
+      void controls.start(WIGGLE)
+      return
+    }
+    onTap?.()
+  }
+
+  if (as === 'div') {
+    return (
+      <motion.div data-tap={id} className={className} animate={controls} onClick={handleClick}>
+        {children}
+      </motion.div>
+    )
+  }
+  return (
+    <motion.button type="button" data-tap={id} className={className} animate={controls} onClick={handleClick}>
+      {children}
+    </motion.button>
+  )
+}
+
+// One listener on the screen root: any press that lands outside a Tappable is
+// a dead tap, located relative to the catcher's own box.
+export function DeadTapCatcher({ children }: { children: ReactNode }) {
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.target instanceof Element && e.target.closest('[data-tap]')) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    emit({
+      type: 'ui.deadTap',
+      screen: currentScreen(useApp.getState()).id,
+      x: Math.round(e.clientX - rect.left),
+      y: Math.round(e.clientY - rect.top),
+    })
+  }
+
+  return (
+    <div className="relative h-full w-full" onPointerDown={handlePointerDown}>
+      {children}
+    </div>
+  )
+}
