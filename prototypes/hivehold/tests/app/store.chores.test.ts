@@ -42,7 +42,7 @@ describe('logChore', () => {
     expect(s.health).toBe(74)
     expect(person('maya').streak).toBe(7)
     expect(chore('trash').doneAt).toEqual({ day: 'Wed', time: '18:40' })
-    expect(s.ledger[0]).toEqual({ id: 'l11', who: 'maya', what: 'Take out trash & recycling', when: 'Wed 6:40 pm' })
+    expect(s.ledger[0]).toEqual({ id: 'l11', who: 'maya', what: 'Took out trash & recycling', when: 'Wed 6:40 pm' })
     expect(s.queen).toEqual({ line: 'On time. The hive hums.', mood: 'proud' })
     expect(events).toContainEqual({ type: 'chore.logged', choreId: 'trash', source: 'home', onTime: true })
   })
@@ -81,6 +81,12 @@ describe('addChore', () => {
       { type: 'chore.added', choreId: 'added-1', name: 'Water the plants', day: 'Thu', owner: 'maya' },
     ])
     expect(useApp.getState().addChore({ name: 'Descale the kettle', day: 'Sat', owner: 'sam' })).toBe('added-2')
+  })
+
+  it('logging an added chore falls back to its name with a tick', () => {
+    useApp.getState().addChore({ name: 'Water the plants', day: 'Thu', owner: 'maya' })
+    useApp.getState().logChore('added-1', 'home')
+    expect(useApp.getState().ledger[0].what).toBe('Water the plants ✓')
   })
 })
 

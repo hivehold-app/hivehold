@@ -66,6 +66,18 @@ const DAY_NAMES: Record<Day, string> = {
 // What the accepted-swap banner calls a chore; others fall back to its name.
 const CHORE_ACTIVITY: Record<string, string> = { vacuum: 'vacuuming' }
 
+// Ledger rows read in the past tense like the seed's; added chores get a tick.
+const DONE_LABEL: Record<string, string> = {
+  trash: 'Took out trash & recycling',
+  bathroom: 'Cleaned the bathroom',
+  vacuum: 'Vacuumed the living room',
+  counters: 'Wiped kitchen counters',
+  dishes: 'Did the dishes',
+  fridge: 'Cleaned out the fridge',
+  mop: 'Mopped the kitchen floor',
+  recycling: 'Sorted the recycling',
+}
+
 // Ledger style, e.g. { day: 'Wed', time: '18:40' } → "Wed 6:40 pm".
 function ledgerTime(c: Clock): string {
   const [h, m] = c.time.split(':').map(Number)
@@ -156,7 +168,12 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
     const chore = chores.find((c) => c.id === choreId)
     if (!chore || chore.doneAt) return
     const onTime = isOnTime(chore, clock)
-    const row: LedgerRow = { id: `l${ledger.length + 1}`, who: chore.owner, what: chore.name, when: ledgerTime(clock) }
+    const row: LedgerRow = {
+      id: `l${ledger.length + 1}`,
+      who: chore.owner,
+      what: DONE_LABEL[chore.id] ?? `${chore.name} ✓`,
+      when: ledgerTime(clock),
+    }
     set({
       chores: chores.map((c) => (c.id === choreId ? { ...c, doneAt: clock } : c)),
       people: people.map((p) => (p.id === chore.owner ? { ...p, streak: onTime ? p.streak + 1 : 0 } : p)),
