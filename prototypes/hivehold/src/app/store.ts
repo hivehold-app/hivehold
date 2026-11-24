@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { emit } from '@/events/bus'
 import { seed } from './seed'
+import { clearTimers, later } from './timers'
 import type { Clock, Notification, PersonId, QueenMood, Screen, SheetId, TabId } from './types'
 
 // Everything here is plain serialisable data so Test mode can snapshot and
@@ -28,27 +29,6 @@ export type AppActions = {
 }
 
 const LOCKED_BUBBLE_MS = 2200
-
-// Every timer the app starts goes through `later` so reset() can cancel them
-// all at once; handles live here, never in state.
-const timers = new Set<ReturnType<typeof setTimeout>>()
-
-export function later(ms: number, fn: () => void): () => void {
-  const handle = setTimeout(() => {
-    timers.delete(handle)
-    fn()
-  }, ms)
-  timers.add(handle)
-  return () => {
-    clearTimeout(handle)
-    timers.delete(handle)
-  }
-}
-
-function clearTimers(): void {
-  timers.forEach(clearTimeout)
-  timers.clear()
-}
 
 let cancelLockedBubble: (() => void) | null = null
 

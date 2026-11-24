@@ -42,13 +42,19 @@ export function Tappable({
 
   if (as === 'div') {
     return (
-      <motion.div data-tap={id} className={className} animate={controls} onClick={handleClick}>
+      <motion.div data-tap={id} aria-disabled={locked || undefined} className={className} animate={controls} onClick={handleClick}>
         {children}
       </motion.div>
     )
   }
   return (
-    <motion.button type="button" data-tap={id} className={className} animate={controls} onClick={handleClick}>
+    <motion.button
+      type="button"
+      data-tap={id}
+      aria-disabled={locked || undefined}
+      className={className} animate={controls}
+      onClick={handleClick}
+    >
       {children}
     </motion.button>
   )

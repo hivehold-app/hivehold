@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
@@ -46,6 +46,7 @@ describe('Tappable', () => {
       { type: 'locked.tapped', target: 'buzz.concern' },
     ])
     expect(onTap).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Raise a concern' })).toHaveAttribute('aria-disabled', 'true')
     expect(useApp.getState().lockedBubble).toMatchObject({ target: 'buzz.concern' })
   })
 
@@ -76,5 +77,17 @@ describe('DeadTapCatcher', () => {
     events = []
     await userEvent.click(screen.getByText('Add a chore'))
     expect(events).toEqual([{ type: 'ui.tap', target: 'home.add', screen: 'home' }])
+  })
+
+  it('locates a dead tap relative to the catcher box', () => {
+    const { container } = render(
+      <DeadTapCatcher>
+        <p>Just some words</p>
+      </DeadTapCatcher>,
+    )
+    const catcher = container.firstElementChild as HTMLElement
+    vi.spyOn(catcher, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect({ x: 100, y: 50, width: 393, height: 852 }))
+    fireEvent.pointerDown(screen.getByText('Just some words'), { clientX: 130.4, clientY: 80.6 })
+    expect(events).toEqual([{ type: 'ui.deadTap', screen: 'home', x: 30, y: 31 }])
   })
 })
