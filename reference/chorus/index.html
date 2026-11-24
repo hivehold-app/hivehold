@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Chorus Prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a gallery of phone mocks on a pale "corkboard" page; each phone is captioned with the role it plays. */
+:root{
+  --page:#EEF0F4; --page-ink:#1B2033; --page-muted:#5B6279; --page-line:#D6DAE4; --tag:#1B2033; --tag-ink:#FFFFFF;
+  /* App palette (the app itself is a light-mode mock, so these stay fixed) */
+  --app-bg:#F6F7FB; --card:#FFFFFF; --ink:#151A2E; --muted:#6B7189; --line:#E4E7EF;
+  --accent:#3A54F5; --accent-soft:#E6EAFF; --sun:#FFB929; --sun-soft:#FFF3D6;
+  --good:#1E9E6A; --good-soft:#DFF5EA; --bad:#E2483D; --bad-soft:#FDE6E4;
+  --maya:#F0685A; --theo:#14A3A0; --priya:#8B5CF6; --jonah:#F2A818;
+  --bezel:#11131C;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Figtree", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#12141D; --page-ink:#ECEEF5; --page-muted:#9AA1B8; --page-line:#2A2E3D; --tag:#ECEEF5; --tag-ink:#12141D; --bezel:#2B2F3E; color-scheme:dark;}}
+:root[data-theme="dark"]{--page:#12141D; --page-ink:#ECEEF5; --page-muted:#9AA1B8; --page-line:#2A2E3D; --tag:#ECEEF5; --tag-ink:#12141D; --bezel:#2B2F3E; color-scheme:dark;}
+
+body{background:var(--page);color:var(--page-ink);font-family:var(--body);
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:40px 64px}
+.wrap{max-width:1280px;margin:0 auto}
+header.top{display:grid;gap:12px;margin-bottom:40px;max-width:720px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--page-muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(36px,6vw,60px);line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:17px;line-height:1.55;color:var(--page-muted);margin:0;max-width:62ch}
+.house{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.house span{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:4px 12px 4px 4px;border:1px solid var(--page-line);border-radius:99px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:56px 32px}
+.shot{display:grid;gap:18px;justify-items:center;align-content:start}
+.cap{width:300px;max-width:100%;display:grid;gap:6px}
+.role{justify-self:start;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--tag);color:var(--tag-ink);padding:4px 9px;border-radius:6px}
+.cap h2{font-family:var(--display);font-weight:700;font-size:24px;margin:2px 0 0;letter-spacing:-.01em}
+.cap p{margin:0;font-size:14px;line-height:1.5;color:var(--page-muted)}
+
+/* ---------- phone ---------- */
+.phone{width:300px;height:628px;max-width:100%;border-radius:48px;background:var(--bezel);padding:10px;box-shadow:0 30px 60px -30px rgba(20,24,40,.45),0 0 0 1px rgba(255,255,255,.04) inset;flex:none}
+.screen{position:relative;height:100%;border-radius:38px;overflow:hidden;background:var(--app-bg);color:var(--ink);font-family:var(--body);font-size:13px;display:flex;flex-direction:column}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:88px;height:25px;background:#000;border-radius:20px;z-index:5}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 0;height:44px;font-weight:600;font-size:13.5px;flex:none}
+.status .icons{display:flex;gap:5px;align-items:center}
+.status svg{display:block}
+.body{flex:1;overflow:hidden;padding:6px 16px 0;display:flex;flex-direction:column;gap:12px}
+.navrow{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:600;font-size:14px}
+.title{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.02em;margin:0;line-height:1}
+.sub{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.card{background:var(--card);border-radius:16px;padding:12px;border:1px solid var(--line)}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:11px;flex:none}
+.av.m{background:var(--maya)}.av.t{background:var(--theo)}.av.p{background:var(--priya)}.av.j{background:var(--jonah)}
+.av.sm{width:20px;height:20px;font-size:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.sun{background:var(--sun-soft);color:#9A6200}.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.btn{border:0;font:inherit;font-weight:700;font-size:13px;border-radius:12px;padding:10px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff}.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:rgba(255,255,255,.92);padding:7px 6px 22px;position:relative}
+.tabbar div{display:grid;justify-items:center;gap:3px;font-size:9.5px;font-weight:600;color:#9AA0B4}
+.tabbar div.on{color:var(--accent)}
+.tabbar svg{width:22px;height:22px}
+.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:4px;background:var(--ink)}
+
+/* 1 arbitrator */
+.flag{display:grid;gap:10px}
+.flag-head{display:flex;gap:8px;align-items:center}
+.flag-head b{font-size:13px}
+.evidence{height:58px;border-radius:12px;background:
+  radial-gradient(ellipse 34% 30% at 62% 58%, #6F5A45 0 60%, transparent 62%),
+  radial-gradient(ellipse 48% 42% at 60% 58%, #C9CED8 0 70%, transparent 72%),
+  linear-gradient(160deg,#DDE2EA,#AEB6C4);position:relative}
+.evidence span{position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:6px}
+.verdict{background:var(--ink);color:#fff;border-radius:16px;padding:12px;display:grid;gap:6px}
+.verdict .lbl{color:#A9B1FF}
+.verdict p{margin:0;font-size:13px;line-height:1.4}
+.verdict .timer{font-family:var(--mono);font-size:11px;color:var(--sun)}
+.fair{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;margin:8px 0 6px}
+.fair i{display:block}
+.fair-legend{display:grid;grid-template-columns:repeat(4,1fr);font-size:10.5px;color:var(--muted)}
+.fair-legend b{display:block;color:var(--ink);font-size:12px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.4;margin:6px 0 0}
+
+/* 2 logger */
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.totals .card{padding:8px 4px;display:grid;justify-items:center;gap:3px;text-align:center}
+.totals b{font-size:15px;font-family:var(--display)}
+.totals small{font-size:9.5px;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow:hidden}
+.chips .chip.on{background:var(--ink);color:#fff}
+.day{display:grid;gap:0}
+.day .lbl{margin:2px 0 6px}
+.entry{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-bottom-width:0}
+.entry:first-of-type{border-radius:14px 14px 0 0}
+.entry:last-child{border-bottom-width:1px;border-radius:0 0 14px 14px}
+.entry:only-of-type{border-radius:14px}
+.entry .what{font-weight:600;font-size:12.5px;line-height:1.25}
+.entry .meta{font-size:10.5px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.pts{font-family:var(--display);font-weight:700;color:var(--good);font-size:13px}
+
+/* 3 reminder lock screen */
+.lock{background:
+  radial-gradient(120% 80% at 20% 0%, #3C4FD8 0, transparent 60%),
+  radial-gradient(90% 70% at 100% 100%, #F0685A 0, transparent 55%),
+  linear-gradient(180deg,#1A1F48,#2A1E3A);color:#fff}
+.lock .status{color:#fff}
+.lockdate{text-align:center;margin-top:10px;font-weight:600;font-size:15px;opacity:.9}
+.locktime{text-align:center;font-family:var(--display);font-weight:700;font-size:78px;line-height:.95;letter-spacing:-.03em}
+.notifs{padding:0 10px;display:grid;gap:8px;margin-top:auto;margin-bottom:12px}
+.notif{background:rgba(245,246,250,.82);color:var(--ink);border-radius:20px;padding:11px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;gap:4px}
+.notif .nh{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-weight:600}
+.appicon{width:20px;height:20px;border-radius:6px;background:var(--accent);display:grid;place-items:center}
+.notif b{font-size:13px}
+.notif p{margin:0;font-size:12.5px;line-height:1.35}
+.notif .rep{font-size:10.5px;color:var(--bad);font-weight:600}
+.notif-actions{display:grid;gap:1px;border-radius:14px;overflow:hidden;margin-top:6px}
+.notif-actions button{border:0;font:inherit;background:rgba(255,255,255,.75);color:var(--accent);font-weight:600;font-size:13px;padding:9px;cursor:pointer}
+.notif-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.notif.old{opacity:.75;transform:scale(.96);margin-top:-4px}
+.notif.done .rep{color:var(--good)}
+.lockfoot{display:flex;justify-content:space-between;padding:0 40px 26px}
+.lockfoot span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.lock .homebar{background:#fff}
+
+/* 4 encourager */
+.streak{background:linear-gradient(140deg,#FFB929,#FF7A3D);color:#2A1500;border:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+.streak .big{font-family:var(--display);font-weight:800;font-size:44px;line-height:.9;grid-row:span 2}
+.streak .big small{font-size:13px;font-weight:700;display:block;letter-spacing:0}
+.streak b{font-size:14px}
+.week{display:flex;gap:4px;grid-column:1/-1;margin-top:6px}
+.week span{flex:1;height:26px;border-radius:8px;background:rgba(255,255,255,.4);display:grid;place-items:center;font-size:10px;font-weight:700}
+.week span.y{background:#2A1500;color:#FFB929}
+.week span.today{background:#fff;outline:2px dashed #2A1500;outline-offset:-3px}
+.board{padding:4px 0}
+.row{display:grid;grid-template-columns:16px 24px 1fr auto;gap:10px;align-items:center;padding:8px 12px}
+.row+.row{border-top:1px solid var(--line)}
+.row .rk{font-family:var(--display);font-weight:800;color:var(--muted)}
+.row .nm{font-weight:600}
+.row .nm small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);margin-top:1px}
+.row .sc{font-family:var(--display);font-weight:700;font-size:15px;text-align:right}
+.row .sc small{display:block;font-family:var(--body);font-size:10px;font-weight:600}
+.row.me{background:var(--accent-soft)}
+.stakes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stakes .card{padding:10px;display:grid;gap:4px}
+.stakes p{margin:0;font-size:12px;line-height:1.3;font-weight:600}
+
+/* 5 scheduler */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+.strip div{display:grid;gap:3px;justify-items:center;font-size:10px;color:var(--muted);font-weight:600}
+.strip b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--ink)}
+.strip .today b{background:var(--accent);color:#fff}
+.strip i{display:flex;gap:2px;height:5px}
+.strip i u{width:5px;height:5px;border-radius:50%;display:block}
+.sync{display:flex;gap:8px;align-items:center;font-size:11.5px;background:var(--good-soft);color:#14684A;border-radius:12px;padding:8px 10px;font-weight:600}
+.agenda{display:grid;gap:6px}
+.ev{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:stretch}
+.ev time{font-size:11px;color:var(--muted);font-weight:600;padding-top:7px;text-align:right}
+.ev .blk{border-radius:10px;padding:7px 10px;border-left:4px solid;display:grid;gap:1px}
+.ev .blk b{font-size:12.5px}
+.ev .blk span{font-size:10.5px;color:var(--muted)}
+.blk.m{border-color:var(--maya);background:#FDECEA}.blk.t{border-color:var(--theo);background:#E1F4F3}
+.blk.p{border-color:var(--priya);background:#EFE8FE}.blk.j{border-color:var(--jonah);background:#FEF3DB}
+.blk.all{border-color:var(--ink);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.picked{background:var(--ink);color:#fff;border:0;display:grid;gap:8px}
+.picked p{margin:0;font-size:12px;line-height:1.4;color:#D5D9EA}
+.picked b{color:#fff}
+.faces{display:flex}
+.faces .av{border:2px solid var(--ink);margin-right:-6px}
+
+/* 6 anonymous */
+.bubbles{display:grid;gap:8px}
+.bub{max-width:86%;padding:9px 12px;border-radius:18px;font-size:12.5px;line-height:1.38}
+.bub.them{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bub .who{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.bub.reply{justify-self:start;background:var(--card);border:1px solid var(--line)}
+.react{font-size:10.5px;color:var(--muted);margin-top:-4px;padding-left:4px}
+.compose{margin-top:auto;display:grid;gap:8px;padding-bottom:8px}
+.orig{font-size:11.5px;color:var(--muted);background:var(--line);border-radius:12px;padding:8px 10px;line-height:1.35}
+.orig s{text-decoration-color:rgba(107,113,137,.5)}
+.rewrite{background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:10px;display:grid;gap:6px}
+.rewrite p{margin:0;font-size:12.5px;line-height:1.4}
+.seg{display:inline-grid;grid-template-columns:repeat(3,auto);background:var(--line);border-radius:9px;padding:2px;justify-self:start}
+.seg button{border:0;font:inherit;font-size:11px;font-weight:700;padding:4px 10px;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+.sendrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sendrow small{font-size:10.5px;color:var(--muted);line-height:1.3}
+
+footer.notes{margin-top:64px;padding-top:24px;border-top:1px solid var(--page-line);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;color:var(--page-muted);font-size:14px;line-height:1.55}
+footer.notes h3{font-family:var(--display);font-size:16px;color:var(--page-ink);margin:0 0 6px}
+footer.notes p{margin:0}
+@media (prefers-reduced-motion:no-preference){.notif{transition:background .2s}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Static prototypes · iOS · 4-person household</div>
+  <h1>Chorus keeps the <em>house</em> honest.</h1>
+  <p class="lede">A chore app for roommates that logs who did what, nags until it's done, keeps score, books the time, settles disputes, and lets anyone raise a problem without being identified. Shown from Priya's phone on Friday, October 23, 2026.</p>
+  <div class="house" aria-label="Household members">
+    <span><i class="av m">M</i>Maya</span><span><i class="av t">T</i>Theo</span><span><i class="av p">P</i>Priya (you)</span><span><i class="av j">J</i>Jonah</span>
+  </div>
+</header>
+
+<div class="grid">
+
+<!-- 1 ARBITRATOR -->
+<section class="shot">
+  <div class="cap"><span class="role">Arbitrator · Enforcer</span><h2>The big sibling</h2><p>When someone disputes a log, Chorus asks for evidence, rules, and sets a deadline. It also watches the long-run split and quietly rebalances the rotation.</p></div>
+  <div class="phone"><div class="screen">
+    <div class="island"></div>
+    <div class="status"><span>4:37</span><span class="icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg></span></div>
+    <div class="body">
+      <div class="navrow"><span>‹ Today</span><span style="color:var(--muted);font-weight:500;font-size:12px">Dishes · opened 2:41 PM</span></div>
+      <h3 class="title">Dispute #4</h3>
+      <div class="card flag">
+        <div class="flag-head"><i class="av t sm">T</i><b>Theo flagged Jonah's log</b></div>
+        <div style="font-size:12px;line-height:1.4;color:var(--muted)">"Logged as done at 2:10, but the big pan is still in the sink."</div>
+        <div class="evidence"><span>Theo's photo · 2:39 PM</span></div>
+      </div>
+      <div class="verdict">
+        <span class="lbl">Chorus ruling</span>
+        <p>The log is on hold. Jonah, finish the pan and add a photo, and your 20 pts come back. Otherwise Theo gets them for doing it.</p>
+        <span class="timer">⏱ 2:23:00 left · due 7:00 PM</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn ghost" type="button">Appeal to vote</button>
+        <button class="btn primary" type="button">Accept</button>
+      </div>
+      <div class="card">
+        <span class="lbl">Fair share · October</span>
+        <div class="fair" role="img" aria-label="Maya 28%, Theo 31%, Priya 27%, Jonah 14%"><i style="width:28%;background:var(--maya)"></i><i style="width:31%;background:var(--theo)"></i><i style="width:27%;background:var(--priya)"></i><i style="width:14%;background:var(--jonah)"></i></div>
+        <div class="fair-legend num"><span><b>28%</b>Maya</span><span><b>31%</b>Theo</span><span><b>27%</b>Priya</span><span><b style="color:var(--bad)">14%</b>Jonah</span></div>
+        <p class="note">Jonah is 11 pts under fair share, so the next two trash nights go to him.</p>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Tabs"><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Ledger</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M12 21V5M16 21v-7"/></svg>Board</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Inbox</div><span class="homebar"></span></nav>
+  </div></div>
+</section>
+
+<!-- 2 LOGGER -->
+<section class="shot">
+  <div class="cap"><span class="role">Logger · Bookkeeper</span><h2>The ledger</h2><p>Every chore lands in a shared, timestamped record with points and optional photo proof. Weekly totals sit at the top so nobody has to argue from memory.</p></div>
+  <div class="phone"><div class="screen">
+    <div class="island"></div>
+    <div class="status"><span>4:37</span><span class="icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg></span></div>
+    <div class="body">
+      <div class="navrow"><span>Oct 19 – 25</span><span style="font-size:20px;line-height:1">＋</span></div>
+      <h3 class="title">Ledger</h3>
+      <div class="totals num">
+        <div class="card"><i class="av m sm">M</i><b>7</b><small>105 pts</small></div>
+        <div class="card"><i class="av t sm">T</i><b>8</b><small>130 pts</small></div>
+        <div class="card"><i class="av p sm">P</i><b>6</b><small>110 pts</small></div>
+        <div class="card"><i class="av j sm">J</i><b>3</b><small>40 pts</small></div>
+      </div>
+      <div class="chips"><span class="chip on">All</span><span class="chip">Kitchen</span><span class="chip">Bathroom</span><span class="chip">Trash</span><span class="chip">Floors</span></div>
+      <div class="day"><div class="lbl">Today · Fri</div>
+        <div class="entry"><i class="av p">P</i><div><div class="what">Wiped kitchen counters</div><div class="meta">4:02 PM · Kitchen</div></div><span class="pts num">+10</span></div>
+        <div class="entry"><i class="av j">J</i><div><div class="what">Kitchen dishes</div><div class="meta">2:10 PM · <span class="chip bad" style="font-size:9.5px;padding:1px 6px">Disputed</span></div></div><span class="pts num" style="color:var(--muted)">+20?</span></div>
+        <div class="entry"><i class="av m">M</i><div><div class="what">Cleaned laundry lint trap</div><div class="meta">11:30 AM · 📷 photo</div></div><span class="pts num">+5</span></div>
+      </div>
+      <div class="day"><div class="lbl">Thursday</div>
+        <div class="entry"><i class="av t">T</i><div><div class="what">Vacuumed living room</div><div class="meta">8:15 PM · 📷 photo</div></div><span class="pts num">+20</span></div>
+        <div class="entry"><i class="av p">P</i><div><div class="what">Scrubbed bathroom</div><div class="meta">6:40 PM · on Jonah's behalf</div></div><span class="pts num">+30</span></div>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Tabs"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Ledger</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M12 21V5M16 21v-7"/></svg>Board</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Inbox</div><span class="homebar"></span></nav>
+  </div></div>
+</section>
+
+<!-- 3 REMINDER -->
+<section class="shot">
+  <div class="cap"><span class="role">Reminder</span><h2>The persistent nudge</h2><p>Like the iOS Medications app, a reminder repeats on a set interval until the chore is logged. Tap <b>Log as done</b> to try it.</p></div>
+  <div class="phone"><div class="screen lock">
+    <div class="island"></div>
+    <div class="status"><span></span><span class="icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".5"/></svg></span></div>
+    <div class="lockdate">Friday, October 23</div>
+    <div class="locktime num">4:37</div>
+    <div class="notifs">
+      <div class="notif" id="n-main">
+        <div class="nh"><span class="appicon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>CHORUS<span style="margin-left:auto">now</span></div>
+        <b id="n-title">Time to log: trash &amp; recycling</b>
+        <p id="n-text">Pickup is tomorrow at 7 AM. Bins go to the curb tonight.</p>
+        <span class="rep" id="n-rep">Reminder 3 · repeats every 30 min until logged</span>
+        <div class="notif-actions" id="n-actions">
+          <button type="button" id="n-done">Log as done</button>
+          <button type="button" id="n-snooze">Snooze 30 min</button>
+          <button type="button">Ask to swap</button>
+        </div>
+      </div>
+      <div class="notif old">
+        <div class="nh"><span class="appicon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>CHORUS<span style="margin-left:auto">4:07 PM</span></div>
+        <p><b>Still open:</b> trash &amp; recycling (reminder 2)</p>
+      </div>
+    </div>
+    <div class="lockfoot"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 2h6l-1 7h3l-7 13 1-9H7z"/></svg></span><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg></span></div>
+    <span class="homebar"></span>
+  </div></div>
+</section>
+
+<!-- 4 ENCOURAGER -->
+<section class="shot">
+  <div class="cap"><span class="role">Encourager</span><h2>Points, streaks, stakes</h2><p>Duolingo-style streaks and a monthly leaderboard. Overdue chores cost points, and the house agrees on a prize for first and a penalty for last.</p></div>
+  <div class="phone"><div class="screen">
+    <div class="island"></div>
+    <div class="status"><span>4:37</span><span class="icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg></span></div>
+    <div class="body">
+      <div class="navrow"><span>October</span><span class="chip sun">❄ 1 freeze left</span></div>
+      <h3 class="title">Board</h3>
+      <div class="card streak">
+        <div class="big num">9<small>day streak</small></div>
+        <b>Keep it going, Priya</b>
+        <span style="font-size:11.5px">Log one chore today to make it 10.</span>
+        <div class="week"><span class="y">M</span><span class="y">T</span><span class="y">W</span><span class="y">T</span><span class="today">F</span><span>S</span><span>S</span></div>
+      </div>
+      <div class="card board" style="padding:4px 0">
+        <div class="row"><span class="rk">1</span><i class="av t">T</i><span class="nm">Theo<small>14-day streak</small></span><span class="sc num">412<small style="color:var(--good)">▲ 30</small></span></div>
+        <div class="row me"><span class="rk">2</span><i class="av p">P</i><span class="nm">Priya (you)<small>9-day streak</small></span><span class="sc num">388<small style="color:var(--good)">▲ 40</small></span></div>
+        <div class="row"><span class="rk">3</span><i class="av m">M</i><span class="nm">Maya<small>4-day streak</small></span><span class="sc num">351<small style="color:var(--good)">▲ 5</small></span></div>
+        <div class="row"><span class="rk">4</span><i class="av j">J</i><span class="nm">Jonah<small>Streak lost Tue</small></span><span class="sc num">205<small style="color:var(--bad)">▼ 15</small></span></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;font-size:11.5px"><span class="chip bad">−15</span><span style="color:var(--muted)">Jonah: bathroom 2 days overdue</span></div>
+      <div class="stakes">
+        <div class="card"><span class="lbl" style="color:var(--good)">1st place</span><p>Picks Sunday's takeout</p></div>
+        <div class="card"><span class="lbl" style="color:var(--bad)">Last place</span><p>Cleans the fridge Nov 1</p></div>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Tabs"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Ledger</div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M12 21V5M16 21v-7"/></svg>Board</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Inbox</div><span class="homebar"></span></nav>
+  </div></div>
+</section>
+
+<!-- 5 SCHEDULER -->
+<section class="shot">
+  <div class="cap"><span class="role">Scheduler</span><h2>The rotation, on your calendar</h2><p>Chores rotate automatically and sync to each person's Google or iCloud calendar. For whole-house jobs, Chorus finds a slot when everyone is free.</p></div>
+  <div class="phone"><div class="screen">
+    <div class="island"></div>
+    <div class="status"><span>4:37</span><span class="icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg></span></div>
+    <div class="body">
+      <div class="navrow"><span>‹ Sep</span><span>Rotation</span></div>
+      <h3 class="title">October 2026</h3>
+      <div class="strip num">
+        <div>M<b>19</b><i><u style="background:var(--theo)"></u></i></div>
+        <div>T<b>20</b><i><u style="background:var(--maya)"></u><u style="background:var(--jonah)"></u></i></div>
+        <div>W<b>21</b><i><u style="background:var(--priya)"></u></i></div>
+        <div>T<b>22</b><i><u style="background:var(--theo)"></u><u style="background:var(--priya)"></u></i></div>
+        <div class="today">F<b>23</b><i><u style="background:var(--priya)"></u><u style="background:var(--jonah)"></u></i></div>
+        <div>S<b>24</b><i><u style="background:var(--ink)"></u></i></div>
+        <div>S<b>25</b><i><u style="background:var(--jonah)"></u><u style="background:var(--maya)"></u></i></div>
+      </div>
+      <div class="sync"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg>Synced to 4 calendars · updated 2 min ago</div>
+      <div class="agenda">
+        <div class="lbl">Tonight</div>
+        <div class="ev"><time>7:00 PM</time><div class="blk j"><b>Dishes deadline</b><span>Jonah · from Dispute #4</span></div></div>
+        <div class="ev"><time>9:00 PM</time><div class="blk p"><b>Bins to the curb</b><span>You · 10 min · reminder on</span></div></div>
+        <div class="lbl" style="margin-top:4px">Saturday</div>
+        <div class="ev"><time>10:00 AM</time><div class="blk all"><b>Monthly deep clean</b><span>Everyone · 2 h · kitchen, baths, floors</span></div></div>
+      </div>
+      <div class="card picked">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl" style="color:#A9B1FF">Slot found</span><span class="faces"><i class="av m sm">M</i><i class="av t sm">T</i><i class="av p sm">P</i><i class="av j sm">J</i></span></div>
+        <p><b>Sat 10 AM</b> is the only 2-hour window this weekend when all four calendars are free.</p>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Tabs"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Ledger</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M12 21V5M16 21v-7"/></svg>Board</div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Inbox</div><span class="homebar"></span></nav>
+  </div></div>
+</section>
+
+<!-- 6 ANONYMOUS -->
+<section class="shot">
+  <div class="cap"><span class="role">Anonymous relay</span><h2>Say it without signing it</h2><p>AI rewrites your message so word choice, punctuation, and tone can't be traced back to you. Your original never leaves the phone. Switch the tone to compare.</p></div>
+  <div class="phone"><div class="screen">
+    <div class="island"></div>
+    <div class="status"><span>4:37</span><span class="icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg></span></div>
+    <div class="body">
+      <div class="navrow"><span>‹ Inbox</span><span>Anonymous</span></div>
+      <h3 class="title">House notes</h3>
+      <div class="bubbles">
+        <div class="bub them"><span class="who">A housemate · Tue</span>Could everyone keep music down after 11 on weeknights? Some of us have early classes.</div>
+        <div class="react">👍 3 housemates</div>
+        <div class="bub them"><span class="who">A housemate · Wed</span>Please label leftovers in the fridge with a name and date so nothing goes to waste.</div>
+      </div>
+      <div class="compose">
+        <div class="orig"><span class="lbl" style="display:block;margin-bottom:2px">Only you see this</span><s>ok seriously whoever keeps leaving hair in the shower drain its gross and ive asked like 5 times!!</s></div>
+        <div class="rewrite">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl" style="color:var(--accent)">The house will see</span>
+            <div class="seg" role="group" aria-label="Tone"><button type="button" data-tone="gentle" aria-pressed="true">Gentle</button><button type="button" data-tone="direct" aria-pressed="false">Direct</button><button type="button" data-tone="funny" aria-pressed="false">Light</button></div>
+          </div>
+          <p id="rw">Quick request: please clear the shower drain after you use it. It's been clogging up lately. Thanks, everyone!</p>
+        </div>
+        <div class="sendrow"><small>Sent as "A housemate"<br>with a random 5–40 min delay</small><button class="btn primary" type="button">Send</button></div>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Tabs"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Ledger</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M12 21V5M16 21v-7"/></svg>Board</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Inbox</div><span class="homebar"></span></nav>
+  </div></div>
+</section>
+
+</div>
+
+<footer class="notes">
+  <div><h3>How the roles connect</h3><p>A reminder that goes unanswered becomes an overdue chore, which costs points on the board. A disputed log freezes its points until the arbitrator rules, and the ruling's deadline lands on the calendar.</p></div>
+  <div><h3>Anonymity safeguards</h3><p>Rewrites strip slang, typos, emoji habits, and punctuation patterns. Random send delays stop people from matching a message to whoever just picked up their phone.</p></div>
+  <div><h3>Open questions</h3><p>Should a house vote be able to overturn a ruling? Should penalties ever touch shared money, or stay limited to points and fun stakes?</p></div>
+</footer>
+</div>
+
+<script>
+(function(){
+  var done=document.getElementById('n-done'), snooze=document.getElementById('n-snooze');
+  var card=document.getElementById('n-main');
+  done.addEventListener('click',function(){
+    card.classList.add('done');
+    document.getElementById('n-title').textContent='Logged: trash & recycling';
+    document.getElementById('n-text').textContent='+10 pts. Your streak is now 10 days.';
+    document.getElementById('n-rep').textContent='Reminders stopped ✓';
+    document.getElementById('n-actions').hidden=true;
+  });
+  snooze.addEventListener('click',function(){
+    document.getElementById('n-rep').textContent='Snoozed until 5:07 PM · reminder 4 then';
+  });
+  var tones={
+    gentle:"Quick request: please clear the shower drain after you use it. It's been clogging up lately. Thanks, everyone!",
+    direct:"The shower drain keeps getting clogged with hair. This has come up several times. Please clear it after every shower.",
+    funny:"The shower drain is growing a small pet made of hair. Please don't feed it. A quick wipe after each shower would help."
+  };
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed','false');});
+      b.setAttribute('aria-pressed','true');
+      document.getElementById('rw').textContent=tones[b.dataset.tone];
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Common Ground Prototypes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: a toy-box gallery on a sky-blue game table; each phone is a chunky cartoon screen from one 4-person house. Deliberately single-theme (one bright game world). */
+:root{
+  color-scheme:light;
+  --ink:#2B1D3F; --ink-soft:#5B4E70;
+  --sky:#5CC3EE; --sky-2:#7AD0F3;
+  --paper:#FFF9F0; --card:#FFFFFF; --mint:#DDF6E8; --felt:#3BB273; --felt-dark:#24874F;
+  --sun:#FFC93C; --cherry:#FF5A5F; --grass:#3BB273; --ocean:#3D8BFD; --grape:#9B5DE5; --tang:#FF8C42; --bubble:#FF6FB5; --cocoa:#A0704E;
+  --alex:#FF6B5B; --sam:#3D8BFD; --priya:#9B5DE5; --jordan:#FFC93C;
+  --f-display:"Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --f-body:"Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --bw:2.5px; --pop:0 4px 0 var(--ink);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--f-body);color:var(--ink);background-color:var(--sky);
+  background-image:radial-gradient(circle at 12px 12px, var(--sky-2) 4px, transparent 4.5px);background-size:34px 34px}
+.wrap{max-width:1340px;margin:0 auto;padding-block:36px 70px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+
+/* header */
+header.top{display:flex;flex-wrap:wrap;gap:24px 36px;align-items:center;margin-bottom:44px}
+.hero{display:grid;gap:14px;flex:1 1 420px;min-width:0}
+.ribbon{justify-self:start;font:800 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;background:var(--sun);border:var(--bw) solid var(--ink);border-radius:999px;padding:7px 12px;box-shadow:0 3px 0 var(--ink)}
+h1{margin:0;font:400 clamp(46px,8vw,84px)/.95 var(--f-display);color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);letter-spacing:.01em}
+.lede{margin:0;max-width:60ch;font-size:16px;line-height:1.55;font-weight:700;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:18px;padding:14px 16px;box-shadow:var(--pop)}
+.players{display:flex;flex-wrap:wrap;gap:10px}
+.player{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--paper);border:var(--bw) solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:14px}
+.dicebox{display:flex;gap:16px;align-items:center}
+.die{width:74px;height:74px;background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:11px;transform:rotate(-12deg)}
+.die.two{transform:rotate(9deg) translateY(10px);background:var(--sun)}
+.die i{width:12px;height:12px;border-radius:50%;background:var(--ink);place-self:center}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:56px 28px;justify-items:center}
+figure{margin:0;display:grid;gap:20px;justify-items:center;width:310px;max-width:100%}
+figure:nth-child(odd) .phone{transform:rotate(-1.2deg)}
+figure:nth-child(even) .phone{transform:rotate(1.2deg)}
+figcaption{width:100%;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:20px;padding:14px 16px 16px;box-shadow:var(--pop);display:grid;gap:8px;position:relative}
+figcaption .num{position:absolute;top:-16px;left:14px;width:34px;height:34px;border-radius:50%;background:var(--cherry);color:#fff;font:400 17px/1 var(--f-display);display:grid;place-items:center;border:var(--bw) solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+figcaption .who{font:800 11px/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);padding-left:30px}
+figcaption h2{margin:0;font:400 21px/1.1 var(--f-display);letter-spacing:.01em;text-wrap:balance}
+figcaption p{margin:0;font-size:13.5px;line-height:1.5;font-weight:600;color:var(--ink-soft)}
+.goal{justify-self:start;font:800 11.5px/1 var(--f-body);padding:6px 10px;border-radius:999px;border:2px solid var(--ink);background:var(--sun)}
+
+/* phone */
+.phone{width:300px;max-width:100%;aspect-ratio:300/628;border-radius:50px;background:var(--ink);padding:10px;border:3px solid var(--ink);box-shadow:0 10px 0 #1A1128, 0 26px 40px -18px rgba(20,10,40,.5);position:relative}
+.phone::before{content:"";position:absolute;inset:3px;border-radius:46px;border:2px solid rgba(255,255,255,.12);pointer-events:none}
+.screen{position:relative;width:100%;height:100%;border-radius:39px;overflow:hidden;background:var(--mint);
+  background-image:linear-gradient(rgba(59,178,115,.10) 2px,transparent 2px),linear-gradient(90deg,rgba(59,178,115,.10) 2px,transparent 2px);background-size:22px 22px;
+  display:flex;flex-direction:column;font-size:13px}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:86px;height:25px;border-radius:20px;background:#000;z-index:5}
+.status{display:flex;justify-content:space-between;align-items:center;padding:15px 24px 0 30px;height:44px;font:900 13.5px/1 var(--f-body);flex:none}
+.status .icons{display:flex;gap:5px;align-items:center}
+.sig{display:flex;gap:1.5px;align-items:flex-end;height:10px}.sig i{width:3px;background:currentColor;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:10px}
+.batt{width:22px;height:11px;border:2px solid currentColor;border-radius:4px;padding:1px}.batt b{display:block;height:100%;width:70%;background:currentColor;border-radius:1px}
+.body{flex:1;min-height:0;overflow:hidden;padding:4px 14px 0;display:flex;flex-direction:column;gap:11px}
+.homebar{height:5px;width:110px;border-radius:3px;background:var(--ink);margin:0 auto 8px;flex:none}
+
+/* pawns */
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:400 12px/1 var(--f-display);flex:none;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);position:relative;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.av::after{content:"";position:absolute;top:3px;left:4px;width:6px;height:4px;border-radius:50%;background:rgba(255,255,255,.55)}
+.av.lg{width:38px;height:38px;font-size:17px;box-shadow:0 3px 0 var(--ink)}
+.av.lg::after{top:5px;left:7px;width:9px;height:6px}
+.a{background:var(--alex)}.s{background:var(--sam)}.p{background:var(--priya)}.j{background:var(--jordan);color:var(--ink);text-shadow:none}
+.anon{background:#B9AFCB}
+
+.apphead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.apphead h3{margin:0;font:400 25px/1 var(--f-display);color:var(--ink);letter-spacing:.01em}
+.sub{font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-top:3px;line-height:1.3}
+.coins{display:inline-flex;align-items:center;gap:6px;font:400 15px/1 var(--f-display);padding:5px 10px 5px 5px;border-radius:999px;background:var(--paper);border:var(--bw) solid var(--ink);box-shadow:0 3px 0 var(--ink);white-space:nowrap}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE79A 0 25%,var(--sun) 26% 60%,#E9A300 61%);border:2px solid var(--ink);display:inline-grid;place-items:center;font:400 10px/1 var(--f-display);color:var(--ink);flex:none}
+.coin::before{content:"C"}
+
+.btn{appearance:none;border:var(--bw) solid var(--ink);font:400 17px/1 var(--f-display);letter-spacing:.02em;padding:13px 14px 12px;border-radius:16px;background:var(--grass);color:#fff;width:100%;cursor:pointer;box-shadow:0 5px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.2);transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.yellow{background:var(--sun);color:var(--ink);text-shadow:none}
+.btn.white{background:var(--paper);color:var(--ink);text-shadow:none;font-size:15px}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--ocean);outline-offset:2px}
+.label{font:900 11px/1 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+
+/* tab bar */
+.tabbar{display:flex;justify-content:space-around;align-items:center;margin:0 10px 6px;padding:6px 4px;border:var(--bw) solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:0 4px 0 var(--ink);flex:none}
+.tab{display:grid;justify-items:center;gap:2px;font:800 9.5px/1 var(--f-body);color:var(--ink-soft);padding:4px 6px;border-radius:14px}
+.tab svg{width:20px;height:20px}
+.tab.on{background:var(--sun);color:var(--ink);border:2px solid var(--ink)}
+
+/* 1 LOCK */
+.lock{background-color:var(--grape);background-image:conic-gradient(from 45deg at 50% 50%, rgba(255,255,255,.08) 0 25%, transparent 0 50%, rgba(255,255,255,.08) 0 75%, transparent 0);background-size:44px 44px;color:#fff}
+.lock .homebar{background:#fff}
+.locktime{text-align:center;margin-top:4px}
+.locktime .d{font:800 14px/1 var(--f-body)}
+.locktime .t{font:400 78px/1 var(--f-display);margin-top:4px;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)}
+.widget{display:flex;gap:7px;justify-content:center}
+.wpill{background:var(--paper);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:16px;padding:7px 9px;font:800 10px/1.15 var(--f-body);display:grid;gap:4px;box-shadow:0 3px 0 var(--ink);text-align:center;min-width:72px}
+.wpill b{font:400 17px/1 var(--f-display)}
+.wpill.hot{background:var(--cherry);color:#fff}
+.notifs{margin-top:auto;display:grid;gap:9px;padding-bottom:10px}
+.notif{background:var(--paper);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:20px;padding:10px 12px 12px;display:grid;gap:4px;box-shadow:0 4px 0 var(--ink)}
+.notif .row{display:flex;align-items:center;gap:7px;font:900 10px/1 var(--f-body);letter-spacing:.06em;color:var(--ink-soft)}
+.notif .row span:last-child{margin-left:auto;letter-spacing:0;font-weight:800}
+.appico{width:22px;height:22px;border-radius:7px;background:var(--grass);border:2px solid var(--ink);display:grid;place-items:center}
+.appico svg{width:14px;height:14px}
+.notif b{font:400 16px/1.1 var(--f-display)}
+.notif p{margin:0;font-size:12px;line-height:1.35;font-weight:700}
+.nacts{display:flex;gap:6px;margin-top:6px}
+.nacts span{flex:1;text-align:center;font:800 11.5px/1 var(--f-body);padding:8px 0;border-radius:11px;border:2px solid var(--ink);background:var(--mint);box-shadow:0 2px 0 var(--ink)}
+.nacts span:first-child{background:var(--grass);color:#fff}
+.notif.faint{transform:scale(.95) rotate(-1deg);opacity:.92}
+
+/* 2 BOARD (Monopoly ring) */
+.board{background:var(--felt);border:3px solid var(--ink);border-radius:18px;padding:6px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,96px);gap:5px;box-shadow:0 5px 0 var(--ink)}
+.tile{background:var(--paper);border:2px solid var(--ink);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative;min-width:0}
+.tile .band{font:400 11.5px/1 var(--f-display);color:#fff;padding:5px 5px 4px;text-align:center;border-bottom:2px solid var(--ink);text-shadow:0 1px 0 rgba(0,0,0,.25);letter-spacing:.02em}
+.tile .task{font:800 9.5px/1.15 var(--f-body);text-align:center;padding:5px 3px 0}
+.tile .foot{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 3px 6px;font:900 9px/1 var(--f-body)}
+.tile .foot .av{width:20px;height:20px;font-size:10px}
+.k .band{background:var(--tang)} .bn .band{background:var(--cocoa)} .bt .band{background:var(--sky);color:var(--ink);text-shadow:none}
+.lv .band{background:var(--bubble)} .hw .band{background:var(--grass)} .fr .band{background:var(--sun);color:var(--ink);text-shadow:none}
+.tile.over{background:#FFE1DF}
+.tile.over .foot{color:var(--cherry)}
+.mess{position:absolute;top:20px;right:4px;background:var(--cherry);color:#fff;font:400 13px/1 var(--f-display);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink);animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(8deg)}}
+.stamp{position:absolute;right:3px;top:22px;font:400 10px/1 var(--f-display);color:var(--grass);border:2px solid var(--grass);border-radius:6px;padding:2px 4px;transform:rotate(-14deg);background:var(--paper)}
+.tile.donet .task,.tile.donet .foot{opacity:.55}
+.corner{border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;text-align:center;padding:4px;gap:2px}
+.corner.go{background:var(--cherry);color:#fff}
+.corner.go b{font:400 22px/1 var(--f-display);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:0 2px 0 var(--ink)}
+.corner.go small{font:900 9px/1.15 var(--f-body)}
+.corner.chest{background:var(--grape);color:#fff}
+.corner.chest small{font:900 9px/1.15 var(--f-body)}
+.center{background:var(--felt-dark);border:2px dashed rgba(255,255,255,.6);border-radius:10px;display:grid;place-items:center;align-content:center;gap:4px;color:#fff;text-align:center;padding:4px}
+.center b{font:400 13px/1 var(--f-display);letter-spacing:.02em}
+.center .pct{font:400 22px/1 var(--f-display);color:var(--sun);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.hmeter{width:62px;height:9px;border-radius:5px;background:rgba(0,0,0,.25);border:1.5px solid var(--ink);overflow:hidden}
+.hmeter i{display:block;width:72%;height:100%;background:var(--sun)}
+.bubble{display:flex;gap:10px;align-items:center;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:18px;padding:9px 11px;box-shadow:0 4px 0 var(--ink);position:relative}
+.bubble::before{content:"";position:absolute;top:-9px;right:46px;width:14px;height:14px;background:var(--paper);border-left:var(--bw) solid var(--ink);border-top:var(--bw) solid var(--ink);transform:rotate(45deg)}
+.bubble div{flex:1;min-width:0;font-size:11.5px;line-height:1.3;font-weight:700}
+.bubble b{font:400 14px/1.1 var(--f-display);display:block}
+
+/* 3 TRADE */
+.pcard{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);transform:rotate(-3deg);margin:4px 8px 2px;overflow:hidden}
+.pcard .title{background:var(--cocoa);color:#fff;text-align:center;padding:8px 8px 7px;border-bottom:3px solid var(--ink)}
+.pcard .title small{display:block;font:900 9px/1 var(--f-body);letter-spacing:.14em;opacity:.9}
+.pcard .title b{font:400 26px/1 var(--f-display);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pcard .art{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 10px;gap:8px}
+.pcard .art svg{width:46px;height:46px;flex:none}
+.pcard dl{margin:0;display:grid;grid-template-columns:auto auto;gap:3px 10px;font-size:11px;font-weight:800}
+.pcard dt{color:var(--ink-soft);font-weight:700}
+.pcard dd{margin:0}
+.pts{font:400 13px/1 var(--f-display);background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.pick{display:flex;gap:8px}
+.pick button{appearance:none;flex:1;border:var(--bw) solid var(--ink);background:var(--paper);border-radius:16px;padding:8px 2px 7px;display:grid;justify-items:center;gap:4px;font:400 13px/1 var(--f-display);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .1s}
+.pick button small{font:800 9px/1 var(--f-body);color:var(--ink-soft)}
+.pick button.sel{background:var(--grape);color:#fff;transform:translateY(-3px);box-shadow:0 6px 0 var(--ink)}
+.pick button.sel small{color:#fff}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:16px;padding:5px 5px 5px 8px;box-shadow:0 3px 0 var(--ink)}
+.stepper .val{display:flex;gap:2px;align-items:center;font:400 17px/1 var(--f-display)}
+.stepper .val .coin{margin-left:-7px}
+.stepper .val .coin:first-child{margin-left:0}
+.stepper .val span:last-child{margin-left:8px}
+.stepper .pm{display:flex;gap:5px}
+.stepper .pm span{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--sun);border:2px solid var(--ink);font:400 18px/1 var(--f-display)}
+
+/* 4 ACCEPT */
+.dimmed{background:#3A2C52;background-image:none}
+.dimmed .status{color:#fff}
+.peek{opacity:.35;padding:4px 14px}
+.peek .board{grid-template-rows:repeat(2,70px);box-shadow:none}
+.sheet{margin-top:auto;background:var(--paper);border-top:3px solid var(--ink);border-radius:28px 28px 0 0;padding:10px 16px 14px;display:grid;gap:11px;position:relative}
+.grab{width:40px;height:6px;border-radius:3px;background:var(--ink);opacity:.25;margin:0 auto}
+.fromto{display:flex;align-items:center;justify-content:center;gap:8px}
+.minicard{width:34px;height:46px;border:2px solid var(--ink);border-radius:7px;background:var(--paper);overflow:hidden;transform:rotate(8deg);box-shadow:0 2px 0 var(--ink)}
+.minicard i{display:block;height:12px;background:var(--cocoa);border-bottom:2px solid var(--ink)}
+.sheet h4{margin:0;font:400 21px/1.1 var(--f-display);text-align:center;text-wrap:balance}
+.offer{display:grid;gap:6px}
+.offer div{display:flex;justify-content:space-between;align-items:center;background:var(--mint);border:2px solid var(--ink);border-radius:12px;padding:7px 10px;font-size:12px;font-weight:800}
+.offer b{font:400 14px/1 var(--f-display);display:flex;gap:5px;align-items:center}
+.quote{font-size:12px;line-height:1.4;font-weight:700;background:var(--card);border:2px dashed var(--ink-soft);border-radius:14px;padding:8px 10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.done-msg{display:grid;gap:8px;justify-items:center;text-align:center;padding:12px 0 2px}
+.dealstamp{font:400 40px/1 var(--f-display);color:var(--sun);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink);transform:rotate(-8deg);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-30deg)}to{transform:scale(1) rotate(-8deg)}}
+.done-msg p{margin:0;font-size:12px;font-weight:700;line-height:1.45;color:var(--ink-soft)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:9px;height:14px;border:1.5px solid var(--ink);border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(420px) rotate(540deg)}}
+
+/* 5 SUGGESTION BOX */
+.chestart{display:flex;align-items:center;gap:12px;background:var(--grape);color:#fff;border:var(--bw) solid var(--ink);border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 var(--ink)}
+.chestart svg{width:52px;height:46px;flex:none}
+.chestart b{font:400 17px/1.05 var(--f-display);display:block}
+.chestart small{font:700 11px/1.3 var(--f-body)}
+.toggleRow{display:flex;align-items:center;gap:10px;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:16px;padding:8px 10px;box-shadow:0 3px 0 var(--ink)}
+.toggleRow div{flex:1;font-size:11.5px;line-height:1.25;font-weight:700}
+.toggleRow b{font:400 14px/1 var(--f-display)}
+.toggle{appearance:none;width:48px;height:28px;border-radius:15px;background:#CFC7DC;position:relative;border:2px solid var(--ink);cursor:pointer;flex:none}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .18s}
+.toggle[aria-checked="true"]{background:var(--grass)}
+.toggle[aria-checked="true"]::after{left:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipx{font:800 10.5px/1 var(--f-body);padding:6px 9px;border-radius:999px;background:var(--paper);border:2px solid var(--ink)}
+.chipx.sel{background:var(--sun)}
+.paper{background:#FFFDF6;border:var(--bw) solid var(--ink);border-radius:6px 6px 16px 6px;padding:10px 12px;font-size:12px;line-height:1.45;font-weight:700;transform:rotate(1.5deg);box-shadow:0 4px 0 var(--ink);
+  background-image:repeating-linear-gradient(transparent 0 16.5px, rgba(61,139,253,.18) 16.5px 17.4px);background-position:0 8px}
+.caret{display:inline-block;width:2px;height:13px;background:var(--grape);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.preview{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--ink-soft)}
+
+/* 6 RULES */
+.seg{display:flex;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:14px;padding:3px;box-shadow:0 3px 0 var(--ink)}
+.seg span{flex:1;text-align:center;padding:6px 0 5px;border-radius:10px;font:400 14px/1 var(--f-display);color:var(--ink-soft)}
+.seg span.on{background:var(--ocean);color:#fff;border:2px solid var(--ink)}
+.rcard{background:var(--paper);border:var(--bw) solid var(--ink);border-radius:16px;padding:10px 12px;display:grid;gap:6px;box-shadow:0 4px 0 var(--ink);position:relative}
+.rcard.law{background:#FFF3C9}
+.rcard .kind{font:900 9px/1 var(--f-body);letter-spacing:.14em;color:var(--ink-soft)}
+.rcard b{font:400 15px/1.15 var(--f-display);padding-right:58px}
+.rcard small{font-size:10.5px;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.badge{position:absolute;top:9px;right:8px;font:400 11px/1 var(--f-display);padding:5px 7px;border-radius:8px;border:2px solid var(--ink);transform:rotate(6deg)}
+.badge.ok{background:var(--grass);color:#fff}
+.badge.pend{background:var(--tang);color:#fff}
+.votes{display:flex;align-items:center;gap:3px}
+.votes .av{width:20px;height:20px;font-size:10px}
+.votes .av.no{filter:grayscale(1);opacity:.4}
+.vote{display:flex;gap:6px}
+.vote button{appearance:none;flex:1;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:11px;padding:7px 0 6px;font:400 12.5px/1 var(--f-display);cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.vote button.sel{background:var(--grass);color:#fff}
+.log{display:grid;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:16px;padding:2px 10px;box-shadow:0 4px 0 var(--ink)}
+.log div{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:2px dotted #CFC7DC;font-size:11px;line-height:1.25;font-weight:700}
+.log div:last-child{border-bottom:0}
+.log span{flex:1;min-width:0}
+.log time{font:900 9px/1.2 var(--f-body);color:var(--ink-soft);text-align:right;flex:none}
+.log .av{width:22px;height:22px;font-size:10px}
+
+/* 7 MEETING */
+.bars{display:grid;gap:8px;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 var(--ink)}
+.barrow{display:grid;grid-template-columns:24px 1fr 26px;gap:8px;align-items:center}
+.track{height:16px;border-radius:9px;background:#ECE7F3;border:2px solid var(--ink);position:relative;overflow:visible}
+.track b{display:block;height:100%;border-radius:7px;border-right:2px solid var(--ink);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.fair{position:absolute;top:-6px;bottom:-6px;left:68%;border-left:2.5px dashed var(--ink)}
+.barrow .n{font:400 15px/1 var(--f-display);text-align:right;font-variant-numeric:tabular-nums}
+.key{font-size:10.5px;font-weight:700;color:var(--ink-soft);line-height:1.3;display:flex;gap:6px;align-items:center}
+.key i{height:12px;border-left:2.5px dashed var(--ink);flex:none}
+.busy{font:400 9px/1 var(--f-display);background:var(--sam);color:#fff;border:1.5px solid var(--ink);border-radius:5px;padding:2px 4px;position:absolute;left:4px;top:-11px;transform:rotate(-4deg)}
+.rate{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.rate button{appearance:none;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 0 7px;font:400 15px/1 var(--f-display);cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .1s}
+.rate button.sel{background:var(--sun);transform:translateY(-3px);box-shadow:0 6px 0 var(--ink)}
+.rateends{display:flex;justify-content:space-between;font:800 10px/1 var(--f-body);color:var(--ink-soft);margin-top:-5px}
+.agenda{display:flex;gap:8px}
+.agenda div{flex:1;border:var(--bw) solid var(--ink);border-radius:12px;padding:7px 8px;font:400 12px/1.15 var(--f-display);display:grid;gap:4px;color:#fff;box-shadow:0 3px 0 var(--ink)}
+.agenda div:first-child{background:var(--grape);transform:rotate(-2deg)}
+.agenda div:last-child{background:var(--ocean);transform:rotate(2deg)}
+.agenda small{font:900 8.5px/1 var(--f-body);letter-spacing:.1em;opacity:.9}
+
+@media (prefers-reduced-motion: reduce){
+  .mess,.caret,.dealstamp,.confetti i{animation:none}
+  .btn,.pick button,.rate button,.toggle::after{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hero">
+      <span class="ribbon">HCI prototype · v0.2</span>
+      <h1>Common Ground</h1>
+      <p class="lede">The household board game. Your home is the board, chores are cards, and everyone plays for the same Harmony meter. Follow one 4-person house through a week of Season 3. Some buttons respond to taps.</p>
+      <div class="players" aria-label="Household">
+        <span class="player"><span class="av a">A</span>Alex</span>
+        <span class="player"><span class="av s">S</span>Sam</span>
+        <span class="player"><span class="av p">P</span>Priya</span>
+        <span class="player"><span class="av j">J</span>Jordan</span>
+      </div>
+    </div>
+    <div class="dicebox" aria-hidden="true">
+      <div class="die"><i></i><i style="visibility:hidden"></i><i></i><i style="visibility:hidden"></i><i></i><i style="visibility:hidden"></i><i></i><i style="visibility:hidden"></i><i></i></div>
+      <div class="die two"><i></i><i style="visibility:hidden"></i><i style="visibility:hidden"></i><i style="visibility:hidden"></i><i></i><i style="visibility:hidden"></i><i style="visibility:hidden"></i><i style="visibility:hidden"></i><i></i></div>
+    </div>
+  </header>
+
+  <main class="gallery">
+
+    <!-- 1 LOCK -->
+    <figure>
+      <div class="phone"><div class="screen lock">
+        <div class="island"></div>
+        <div class="status"><span>7:42</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><b></b></span></span></div>
+        <div class="body">
+          <div class="locktime"><div class="d">Thursday, October 29</div><div class="t">7:42</div></div>
+          <div class="widget">
+            <div class="wpill hot">Overdue<b>1</b></div>
+            <div class="wpill">Due today<b>3</b></div>
+            <div class="wpill">Harmony<b>72%</b></div>
+          </div>
+          <div class="notifs">
+            <div class="notif faint">
+              <div class="row"><span class="appico"><svg viewBox="0 0 24 24" fill="#fff" stroke="#2B1D3F" stroke-width="2.5" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10H3z"/></svg></span><span>COMMON GROUND</span><span>Yesterday</span></div>
+              <b>Your turn: Bins!</b>
+              <p>Garbage and recycling go out by 8:00 PM. Worth 15 coins.</p>
+            </div>
+            <div class="notif">
+              <div class="row"><span class="appico"><svg viewBox="0 0 24 24" fill="#fff" stroke="#2B1D3F" stroke-width="2.5" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10H3z"/></svg></span><span>COMMON GROUND</span><span>now</span></div>
+              <b>Uh oh, Bins is overdue, Sam</b>
+              <p>There's a mess on the Bins tile. Mark it done, or trade the card to a housemate.</p>
+              <div class="nacts"><span>Done!</span><span>Trade</span><span>Busy week</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="homebar"></div>
+      </div></div>
+      <figcaption>
+        <span class="num">1</span><span class="who">Sam's phone</span>
+        <h2>Your turn pops up on the lock screen</h2>
+        <span class="goal">B · Timely reminders</span>
+        <p>Sam is told directly, so nobody has to nag. The follow-up goes only to the card holder, and the widget shows the board without opening the app.</p>
+      </figcaption>
+    </figure>
+
+    <!-- 2 BOARD -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>9:15</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><b></b></span></span></div>
+        <div class="body">
+          <div class="apphead">
+            <div><h3>Our House</h3><div class="sub">Season 3 · Week 2 of 4</div></div>
+            <span class="coins"><span class="coin"></span>140</span>
+          </div>
+          <div class="board" aria-label="House board">
+            <div class="corner go"><b>GO</b><small>Week 2<br>starts Mon</small></div>
+            <div class="tile k"><div class="band">Kitchen</div><div class="task">Dishes and counters</div><div class="foot"><span class="av p">P</span>9 PM</div></div>
+            <div class="tile bn over"><div class="band">Bins</div><span class="mess" aria-label="Overdue">!</span><div class="task">Garbage + recycling</div><div class="foot"><span class="av s">S</span>LATE</div></div>
+            <div class="tile lv donet"><div class="band">Living</div><span class="stamp">DONE</span><div class="task">Vacuum</div><div class="foot"><span class="av a">A</span>Tue</div></div>
+            <div class="center"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M3 12 15 2l12 10v12H3z" fill="#FFF9F0" stroke="#2B1D3F" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="15" width="6" height="9" fill="#FF5A5F" stroke="#2B1D3F" stroke-width="2"/></svg><b>Harmony</b><span class="pct">72%</span><span class="hmeter"><i></i></span></div>
+            <div class="tile bt"><div class="band">Bathroom</div><div class="task">Full clean</div><div class="foot"><span class="av j">J</span>Sat</div></div>
+            <div class="tile hw donet"><div class="band">Hallway</div><span class="stamp">DONE</span><div class="task">Sweep + shoes</div><div class="foot"><span class="av p">P</span>Wed</div></div>
+            <div class="tile fr"><div class="band">Fridge</div><div class="task">Clear-out</div><div class="foot"><span class="av j">J</span>Sun</div></div>
+            <div class="corner chest"><svg width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><rect x="2" y="9" width="26" height="13" rx="2" fill="#FFC93C" stroke="#2B1D3F" stroke-width="2.5"/><path d="M2 11c0-6 4-9 13-9s13 3 13 9" fill="#FF8C42" stroke="#2B1D3F" stroke-width="2.5"/><rect x="12" y="9" width="6" height="6" rx="1" fill="#FFF9F0" stroke="#2B1D3F" stroke-width="2"/></svg><small>Suggestion<br>Box · 1 new</small></div>
+          </div>
+          <div class="bubble">
+            <span class="av lg s">S</span>
+            <div><b>Bins is 1 day late!</b>Sam holds this card. Reminded at 7:42 AM.</div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Board</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>Cards</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M3 12c0-5 4-8 9-8s9 3 9 8"/></svg>Box</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Rules</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2-5 5-5s5 2 5 5M11 20c0-3 2-5 5-5s5 2 5 5"/></svg>Meet</span>
+        </nav>
+      </div></div>
+      <figcaption>
+        <span class="num">2</span><span class="who">Alex's phone</span>
+        <h2>The house is the game board</h2>
+        <span class="goal">A · Visibility</span>
+        <p>Each room is a property tile with its chore, the holder's pawn and the due time. The late Bins tile turns red with a bouncing mess token, so Alex can see who has it at a glance.</p>
+      </figcaption>
+    </figure>
+
+    <!-- 3 TRADE -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>12:38</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><b></b></span></span></div>
+        <div class="body">
+          <div class="apphead"><div><h3>Trade a card</h3><div class="sub">Pick a housemate and make an offer</div></div></div>
+          <div class="pcard">
+            <div class="title"><small>CHORE CARD</small><b>Bins</b></div>
+            <div class="art">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="14" width="28" height="30" rx="4" fill="#3BB273" stroke="#2B1D3F" stroke-width="3"/><rect x="6" y="8" width="36" height="8" rx="3" fill="#24874F" stroke="#2B1D3F" stroke-width="3"/><path d="M19 22v15M29 22v15" stroke="#2B1D3F" stroke-width="3" stroke-linecap="round"/><rect x="19" y="3" width="10" height="6" rx="2" fill="#24874F" stroke="#2B1D3F" stroke-width="3"/></svg>
+              <dl><dt>Due</dt><dd>Thu, 8 PM</dd><dt>Holder</dt><dd>Sam</dd><dt>Repeats</dt><dd>Weekly</dd></dl>
+              <span class="pts">3 pts</span>
+            </div>
+          </div>
+          <div class="label">Offer to</div>
+          <div class="pick" id="pick">
+            <button type="button" id="pick-a"><span class="av a">A</span>Alex<small>Busy till 6</small></button>
+            <button type="button" id="pick-p" class="sel"><span class="av p">P</span>Priya<small>Free tonight</small></button>
+            <button type="button" id="pick-j"><span class="av j">J</span>Jordan<small>Free tonight</small></button>
+          </div>
+          <div class="label">Sweeten the deal</div>
+          <div class="stepper"><span class="val"><span class="coin"></span><span class="coin"></span><span class="coin"></span><span>+15</span></span><span class="pm"><span>−</span><span>+</span></span></div>
+          <button class="btn" type="button" id="sendBtn">Offer to Priya</button>
+        </div>
+        <div class="homebar" style="margin-top:10px"></div>
+      </div></div>
+      <figcaption>
+        <span class="num">3</span><span class="who">Sam's phone</span>
+        <h2>Trade the card, Monopoly style</h2>
+        <span class="goal">C · Flexibility</span>
+        <p>Sam picks a housemate and can sweeten the deal with coins or a swap. The flow is: tap the card, choose who and what, and they accept. That's three steps. Try picking someone.</p>
+      </figcaption>
+    </figure>
+
+    <!-- 4 ACCEPT -->
+    <figure>
+      <div class="phone"><div class="screen dimmed">
+        <div class="island"></div>
+        <div class="status"><span>12:39</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><b></b></span></span></div>
+        <div class="peek" aria-hidden="true"><div class="board"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div></div>
+        <div class="sheet" id="sheet">
+          <div class="grab"></div>
+          <div id="offerView" style="display:grid;gap:11px">
+            <div class="fromto"><span class="av lg s">S</span><span class="minicard"><i></i></span><span class="av lg p">P</span></div>
+            <h4>Sam offers you the Bins card!</h4>
+            <div class="offer">
+              <div><span>Chore</span><b>Bins · 8 PM</b></div>
+              <div><span>Sam adds</span><b><span class="coin"></span>+15</b></div>
+              <div><span>Your points</span><b>41 → 44</b></div>
+            </div>
+            <div class="quote">"At a conference till Saturday. I'll take your dishes next week!"</div>
+            <button class="btn" type="button" id="acceptBtn">Deal!</button>
+            <div class="row2"><button class="btn white" type="button">Counter</button><button class="btn white" type="button">No thanks</button></div>
+          </div>
+          <div id="doneView" class="done-msg" hidden>
+            <span class="dealstamp">DEAL!</span>
+            <h4>The Bins card is yours</h4>
+            <p>Sam and the house have been told. Logged Oct 29, 12:41 PM. The rotation goes back to normal next week.</p>
+            <span class="coins"><span class="coin"></span>+15 coins</span>
+            <button class="btn yellow" type="button" id="undoBtn">See the offer again</button>
+          </div>
+          <div class="confetti" id="confetti" aria-hidden="true"></div>
+        </div>
+      </div></div>
+      <figcaption>
+        <span class="num">4</span><span class="who">Priya's phone</span>
+        <h2>It's only a deal once they say yes</h2>
+        <span class="goal">C · Flexibility</span>
+        <p>Priya sees the chore, the coins and how her points change. Tap Deal! to see the confirmation. The board and the log update for everyone.</p>
+      </figcaption>
+    </figure>
+
+    <!-- 5 BOX -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>10:04</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><b></b></span></span></div>
+        <div class="body">
+          <div class="chestart">
+            <svg viewBox="0 0 52 46" aria-hidden="true"><rect x="3" y="18" width="46" height="25" rx="4" fill="#FFC93C" stroke="#2B1D3F" stroke-width="3"/><path d="M3 21c0-11 8-17 23-17s23 6 23 17" fill="#FF8C42" stroke="#2B1D3F" stroke-width="3"/><path d="M3 21h46" stroke="#2B1D3F" stroke-width="3"/><rect x="21" y="17" width="10" height="11" rx="2" fill="#FFF9F0" stroke="#2B1D3F" stroke-width="2.5"/><circle cx="26" cy="23" r="1.8" fill="#2B1D3F"/></svg>
+            <div><b>Suggestion Box</b><small>Raise a concern about a task or rule</small></div>
+          </div>
+          <div class="toggleRow">
+            <div><b>Stay anonymous</b><br>For houses of 3 or more</div>
+            <button class="toggle" type="button" role="switch" aria-checked="true" id="anonToggle" aria-label="Stay anonymous"></button>
+          </div>
+          <div class="label">About</div>
+          <div class="chips"><span class="chipx sel">Kitchen · Dishes</span><span class="chipx">Rule: Dishes in 24h</span><span class="chipx">Other</span></div>
+          <div class="label">Start with</div>
+          <div class="chips"><span class="chipx sel">This has been waiting</span><span class="chipx">Revisit the split?</span><span class="chipx">New rule idea</span></div>
+          <div class="paper">This has been waiting a while. Dishes were left overnight three times this week. Could we agree on a time they're done by?<span class="caret"></span></div>
+          <div class="preview"><span class="av anon" id="previewAv">?</span><span id="previewText">Shows up from "A housemate"</span></div>
+          <button class="btn" type="button" style="background:var(--grape)">Drop it in the box</button>
+        </div>
+        <div class="homebar" style="margin-top:10px"></div>
+      </div></div>
+      <figcaption>
+        <span class="num">5</span><span class="who">Jordan's phone</span>
+        <h2>Raise it without a showdown</h2>
+        <span class="goal">E · Low-confrontation issue raising</span>
+        <p>Concerns point at a task or rule, never a person, and sentence starters keep the tone friendly. Flip the toggle to see what housemates would see. It goes on the agenda for the Nov 1 House Meeting.</p>
+      </figcaption>
+    </figure>
+
+    <!-- 6 RULES -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>1:02</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><b></b></span></span></div>
+        <div class="body">
+          <div class="apphead"><div><h3>House Rules</h3><div class="sub">Every rule and change, with who and when</div></div></div>
+          <div class="seg"><span class="on">Rules</span><span>Game log</span></div>
+          <div class="rcard law">
+            <span class="kind">HOUSE RULE · V2</span>
+            <b>Dishes done within 24 hours</b>
+            <span class="badge ok">IN FORCE</span>
+            <small>From a Suggestion Box card · Passed 3–1 on Oct 28 · v1 said "same day"</small>
+            <div class="votes"><span class="av a">A</span><span class="av s">S</span><span class="av p">P</span><span class="av j no">J</span></div>
+          </div>
+          <div class="rcard">
+            <span class="kind">PROPOSED BY PRIYA</span>
+            <b>Quiet hours after 11 PM on weeknights</b>
+            <span class="badge pend">2 OF 4</span>
+            <small>Needs 3 yes votes to pass</small>
+            <div class="vote" id="vote"><button type="button" id="vote-yes">Yes!</button><button type="button" id="vote-edit">Tweak it</button><button type="button" id="vote-no">Not yet</button></div>
+          </div>
+          <div class="log">
+            <div><span class="av p">P</span><span>Took <b>Bins</b> from Sam, +15 coins</span><time>OCT 29<br>12:41</time></div>
+            <div><span class="av a">A</span><span>Finished <b>Vacuum</b>, photo added</span><time>OCT 29<br>9:02</time></div>
+            <div><span class="av anon">?</span><span>Rule <b>Dishes in 24h</b> changed to v2</span><time>OCT 28<br>9:15</time></div>
+          </div>
+        </div>
+        <div class="homebar" style="margin-top:10px"></div>
+      </div></div>
+      <figcaption>
+        <span class="num">6</span><span class="who">Alex's phone</span>
+        <h2>Rules that never get buried</h2>
+        <span class="goal">D · Persistence</span>
+        <p>Rule changes, finished chores and trades are all logged with a date and author. Rules keep their version history, and new ones need a majority vote to pass.</p>
+      </figcaption>
+    </figure>
+
+    <!-- 7 MEETING -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>8:30</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><b></b></span></span></div>
+        <div class="body">
+          <div class="apphead"><div><h3>House Meeting</h3><div class="sub">Season 3 wraps Sun, Nov 1 · join any time</div></div></div>
+          <div class="label">Points · last 4 weeks</div>
+          <div class="bars">
+            <div class="barrow"><span class="av p">P</span><span class="track"><b style="width:82%;background:var(--priya)"></b><i class="fair"></i></span><span class="n">41</span></div>
+            <div class="barrow"><span class="av a">A</span><span class="track"><b style="width:76%;background:var(--alex)"></b><i class="fair"></i></span><span class="n">38</span></div>
+            <div class="barrow"><span class="av j">J</span><span class="track"><b style="width:66%;background:var(--jordan)"></b><i class="fair"></i></span><span class="n">33</span></div>
+            <div class="barrow"><span class="av s">S</span><span class="track"><b style="width:48%;background:var(--sam)"></b><span class="busy">BUSY WEEK</span><i class="fair"></i></span><span class="n">24</span></div>
+            <span class="key"><i></i>Even share is 34 pts. Sam played a Busy Week card.</span>
+          </div>
+          <div class="label">How fair did it feel? (only you see this)</div>
+          <div class="rate" id="rate">
+            <button type="button" id="r1">1</button><button type="button" id="r2">2</button><button type="button" id="r3">3</button><button type="button" id="r4">4</button><button type="button" id="r5" class="sel">5</button><button type="button" id="r6">6</button><button type="button" id="r7">7</button>
+          </div>
+          <div class="rateends"><span>Not fair</span><span>Totally fair</span></div>
+          <div class="agenda">
+            <div><small>CONCERN</small>Dishes left overnight</div>
+            <div><small>RULE VOTE</small>Quiet hours after 11</div>
+          </div>
+          <button class="btn yellow" type="button">Lock in my answer</button>
+        </div>
+        <div class="homebar" style="margin-top:10px"></div>
+      </div></div>
+      <figcaption>
+        <span class="num">7</span><span class="who">Jordan's phone</span>
+        <h2>End-of-season House Meeting</h2>
+        <span class="goal">E + D · Resolve concerns</span>
+        <p>Cooking and cleaning both earn points over a rolling 4 weeks, so a busy week reads as temporary. Everyone rates fairness privately, then the house redrafts the rotation.</p>
+      </figcaption>
+    </figure>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var names={"pick-a":"Alex","pick-p":"Priya","pick-j":"Jordan"};
+  document.querySelectorAll('#pick button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#pick button').forEach(function(x){x.classList.remove('sel')});
+      b.classList.add('sel');
+      document.getElementById('sendBtn').textContent='Offer to '+names[b.id];
+    });
+  });
+  var offer=document.getElementById('offerView'),done=document.getElementById('doneView'),conf=document.getElementById('confetti');
+  var cols=['#FF5A5F','#FFC93C','#3BB273','#3D8BFD','#9B5DE5','#FF6FB5','#FF8C42'];
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('acceptBtn').addEventListener('click',function(){
+    offer.style.display='none';done.hidden=false;conf.innerHTML='';
+    if(reduce)return;
+    for(var i=0;i<22;i++){var c=document.createElement('i');c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%cols.length];c.style.animationDelay=(Math.random()*.4)+'s';c.style.animationDuration=(1.2+Math.random()*.9)+'s';conf.appendChild(c);}
+  });
+  document.getElementById('undoBtn').addEventListener('click',function(){done.hidden=true;offer.style.display='grid';conf.innerHTML='';});
+  var t=document.getElementById('anonToggle'),av=document.getElementById('previewAv'),pt=document.getElementById('previewText');
+  t.addEventListener('click',function(){
+    var on=t.getAttribute('aria-checked')!=='true';
+    t.setAttribute('aria-checked',on);
+    av.className='av '+(on?'anon':'j');av.textContent=on?'?':'J';
+    pt.textContent=on?'Shows up from "A housemate"':'Shows up from Jordan';
+  });
+  function single(sel){document.querySelectorAll(sel+' button').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll(sel+' button').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');});});}
+  single('#rate');single('#vote');
+})();
+</script>
+
+</body>
+</html>
