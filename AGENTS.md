@@ -22,6 +22,7 @@ This repo holds **high-fidelity, clickable prototypes** of Hivehold: web pages t
    - `docs/conceptual-model.md`: the original hive-metaphor brainstorm (partly out of date)
    - `docs/shark-tank-pitch.md`: the three earlier approaches compared (replaces the original PDF)
    - `docs/demo-showcase.md`: demo format and grading rubric
+   - `docs/prototype-page-inspiration.md`: ideas (not decisions) for the web page around the phone: task panel, state controls, facilitator tools, test vs present mode
 3. `reference/`: two earlier single-file HTML concept prototypes, **for ideas only**. They aren't Hivehold, and you don't need to read them:
    - `reference/chorus/`: the chore-manager approach that Hivehold grew out of
    - `reference/common-ground/`: the board-game approach (source of the house-health meter and trade ideas)
