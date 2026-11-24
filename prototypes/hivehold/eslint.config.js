@@ -12,20 +12,32 @@ const forbidden = {
   'src/test/**': ['present'],
 }
 
-const boundaries = Object.entries(forbidden).map(([files, folders]) => ({
-  files: [files],
-  rules: {
-    'no-restricted-imports': [
-      'error',
-      {
-        patterns: folders.map((folder) => ({
-          regex: `^(@/|(\\.\\./)+)${folder}(/|$)`,
-          message: `${files.split('/')[1]}/ may not import ${folder}/ (layer boundary).`,
+// esquery regex literals cannot contain "/", so the selector spells it /.
+const boundaries = Object.entries(forbidden).map(([files, folders]) => {
+  const layer = files.split('/')[1]
+  const message = (folder) => `${layer}/ may not import ${folder}/ (layer boundary).`
+  return {
+    files: [files],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: folders.map((folder) => ({
+            regex: `^(@/|(\\.\\./)+)${folder}(/|$)`,
+            message: message(folder),
+          })),
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        ...folders.map((folder) => ({
+          selector: `ImportExpression[source.value=/^(@\\u002F|(\\.\\.\\u002F)+)${folder}(\\u002F|$)/]`,
+          message: message(folder),
         })),
-      },
-    ],
-  },
-}))
+      ],
+    },
+  }
+})
 
 export default tseslint.config(
   { ignores: ['dist', 'node_modules', 'test-results', 'playwright-report'] },
