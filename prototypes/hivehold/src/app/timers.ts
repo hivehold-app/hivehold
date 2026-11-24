@@ -14,7 +14,21 @@ export function later(ms: number, fn: () => void): () => void {
   }
 }
 
+// Longer-lived routines (the trash reminder) register their stop here so
+// clearTimers also tears down their bus subscriptions.
+const stops = new Set<() => void>()
+
+export function onClear(stop: () => void): () => void {
+  stops.add(stop)
+  return () => {
+    stops.delete(stop)
+  }
+}
+
 export function clearTimers(): void {
+  const pending = [...stops]
+  stops.clear()
+  pending.forEach((stop) => stop())
   timers.forEach(clearTimeout)
   timers.clear()
 }

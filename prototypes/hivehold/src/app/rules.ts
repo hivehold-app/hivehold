@@ -3,6 +3,10 @@ import type { Chore, ChoreStatus, Clock, Day } from './types'
 export const HEALTH_START = 68
 export const HEALTH_LOG_ON_TIME = 6
 export const HEALTH_SWAP_ACCEPTED = 2
+export const HEALTH_MAX = 100
+
+// How long a housemate takes to answer a swap request.
+export const SWAP_REPLY_MS = 3000
 
 const DAYS: Day[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
