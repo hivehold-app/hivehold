@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
@@ -46,6 +46,14 @@ describe('Home', () => {
     expect(screen.getByText('Take out trash & recycling')).toHaveClass('line-through')
   })
 
+  it('plays the check-off animation on the first Home screen', async () => {
+    const { container } = render(<HiveholdApp />)
+    await tap(container, 'home.chore.trash.check')
+    // The tick starts undrawn and draws in; a blocked mount animation would show it complete at once.
+    const tick = container.querySelector('li svg path[stroke="white"]')!
+    expect(tick.getAttribute('stroke-dasharray')).toMatch(/^0 /)
+  })
+
   it('opens chore detail with a Swap button', async () => {
     const { container } = render(<HiveholdApp />)
     await tap(container, 'home.chore.vacuum.open')
@@ -88,6 +96,17 @@ describe('Hive', () => {
     expect(within(cards[2]).getByText('1 day late')).toBeInTheDocument()
     // Done chores are left off.
     expect(within(cards[1]).queryByText('Wipe kitchen counters')).not.toBeInTheDocument()
+  })
+
+  it('checks off from Hive, shows the check, then removes the row', async () => {
+    const { container } = render(<Hive />)
+    await tap(container, 'hive.chore.trash.check')
+    expect(events).toContainEqual({ type: 'chore.logged', choreId: 'trash', source: 'hive', onTime: true })
+    // The row lingers, done, before it exits.
+    expect(screen.getByText('Take out trash & recycling')).toHaveClass('line-through')
+    await waitFor(() => expect(screen.queryByText('Take out trash & recycling')).not.toBeInTheDocument(), {
+      timeout: 2000,
+    })
   })
 
   it('locks the person header', async () => {

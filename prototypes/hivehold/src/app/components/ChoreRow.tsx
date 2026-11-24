@@ -49,8 +49,11 @@ function HexCheck({ done }: { done: boolean }) {
 }
 
 // One chore: a hex checkbox for Maya's undone chores, then the row body that
-// opens the chore detail. The owner's avatar is always shown.
-export function ChoreRow({ chore, prefix }: { chore: Chore; prefix: 'home' | 'hive' }) {
+// opens the chore detail. The owner's avatar is always shown. It reads the live
+// chore so a row exiting under AnimatePresence (Hive) still shows the check-off;
+// on removal it lingers a moment, then slides out.
+export function ChoreRow({ chore: given, prefix }: { chore: Chore; prefix: 'home' | 'hive' }) {
+  const chore = useApp((s) => s.chores.find((c) => c.id === given.id)) ?? given
   const clock = useApp((s) => s.clock)
   const owner = useApp((s) => s.people.find((p) => p.id === chore.owner)!)
   const status = choreStatus(chore, clock)
@@ -59,7 +62,11 @@ export function ChoreRow({ chore, prefix }: { chore: Chore; prefix: 'home' | 'hi
   const when = chore.dueTime ? `${chore.day} · by ${formatTime(chore.dueTime)}` : chore.day
 
   return (
-    <motion.li layout className="flex items-center gap-2">
+    <motion.li
+      layout
+      exit={{ opacity: 0, x: 24, transition: { delay: 0.5, duration: 0.25 } }}
+      className="flex items-center gap-2"
+    >
       {checkable ? (
         <Tappable
           id={`${prefix}.chore.${chore.id}.check`}

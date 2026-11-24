@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { Plus } from '@phosphor-icons/react'
 import { ChoreRow } from '../components/ChoreRow'
 import { ChunkyButton } from '../components/ChunkyButton'
@@ -37,15 +38,15 @@ export function Hive() {
               <span className="flex-1 font-display text-[20px] font-semibold text-ink">{p.name}</span>
               <StreakBadge streak={p.streak} />
             </Tappable>
-            {theirs.length > 0 ? (
-              <ul className="flex flex-col gap-2">
+            {/* Always mounted so a checked-off row can show its check, then exit. */}
+            <ul className="flex flex-col gap-2">
+              <AnimatePresence>
                 {theirs.map((c) => (
                   <ChoreRow key={c.id} chore={c} prefix="hive" />
                 ))}
-              </ul>
-            ) : (
-              <p className="font-body text-[14px] text-graphite">All caught up this week.</p>
-            )}
+              </AnimatePresence>
+            </ul>
+            {theirs.length === 0 && <p className="font-body text-[14px] text-graphite">All caught up this week.</p>}
           </article>
         )
       })}

@@ -9,13 +9,17 @@ import { currentScreen, useApp } from './store'
 import { DeadTapCatcher } from './track'
 import type { Screen } from './types'
 
-type Nav = 'push' | 'pop' | 'tab'
+// 'none' is the first screen, before any navigation.
+type Nav = 'none' | 'push' | 'pop' | 'tab'
 
 // iOS-style: a pushed screen slides in from the right over a parallax-shifted
-// parent; pop reverses it. Switching tabs crossfades.
+// parent; pop reverses it. Switching tabs crossfades. The first screen just
+// appears. That is done here, not with AnimatePresence initial={false}, which
+// would block mount animations (the check-off bounce) inside it for its whole life.
 const SLIDE = { type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.35 } as const
 const VARIANTS: Variants = {
-  enter: (nav: Nav) => (nav === 'tab' ? { opacity: 0 } : { x: nav === 'push' ? '100%' : '-30%' }),
+  enter: (nav: Nav) =>
+    nav === 'none' ? {} : nav === 'tab' ? { opacity: 0 } : { x: nav === 'push' ? '100%' : '-30%' },
   center: { x: 0, opacity: 1, transition: SLIDE },
   exit: (nav: Nav) =>
     nav === 'tab' ? { opacity: 0, transition: SLIDE } : { x: nav === 'push' ? '-30%' : '100%', transition: SLIDE },
@@ -37,7 +41,7 @@ function renderScreen(s: Screen): ReactNode {
 // Which way the last navigation went, derived from tab and stack depth
 // (the "adjust state while rendering" pattern, no refs or effects).
 function useNav(tab: string, depth: number): Nav {
-  const [prev, setPrev] = useState({ tab, depth, nav: 'tab' as Nav })
+  const [prev, setPrev] = useState({ tab, depth, nav: 'none' as Nav })
   if (prev.tab !== tab || prev.depth !== depth) {
     const nav: Nav = prev.tab !== tab ? 'tab' : depth > prev.depth ? 'push' : 'pop'
     setPrev({ tab, depth, nav })
@@ -58,7 +62,7 @@ export function HiveholdApp() {
       <DeadTapCatcher>
         <div className="flex h-full flex-col">
           <div className="relative min-h-0 flex-1 overflow-hidden">
-            <AnimatePresence initial={false} custom={nav}>
+            <AnimatePresence custom={nav}>
               <motion.div
                 key={key}
                 custom={nav}
