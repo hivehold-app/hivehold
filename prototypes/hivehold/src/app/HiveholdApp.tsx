@@ -2,9 +2,15 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react'
 import { LockedBubble } from './components/LockedBubble'
 import { TabBar } from './components/TabBar'
+import { BannerStack } from './notifications/BannerStack'
+import { Buzz } from './screens/Buzz'
+import { Calendar } from './screens/Calendar'
 import { ChoreDetail } from './screens/ChoreDetail'
 import { Hive } from './screens/Hive'
 import { Home } from './screens/Home'
+import { Ledger } from './screens/Ledger'
+import { AddChoreSheet } from './sheets/AddChoreSheet'
+import { SwapSheet } from './sheets/SwapSheet'
 import { currentScreen, useApp } from './store'
 import { DeadTapCatcher } from './track'
 import type { Screen } from './types'
@@ -33,6 +39,12 @@ function renderScreen(s: Screen): ReactNode {
       return <Hive />
     case 'chore':
       return s.choreId === undefined ? null : <ChoreDetail choreId={s.choreId} />
+    case 'calendar':
+      return <Calendar />
+    case 'ledger':
+      return <Ledger />
+    case 'buzz':
+      return <Buzz />
     default:
       return null
   }
@@ -55,6 +67,7 @@ export function HiveholdApp() {
   const depth = useApp((s) => s.stack.length)
   const top = useApp(currentScreen)
   const nav = useNav(tab, depth)
+  const sheet = useApp((s) => s.sheet)
   const key = `${tab}/${depth}/${top.id}/${top.choreId ?? ''}`
 
   return (
@@ -79,9 +92,19 @@ export function HiveholdApp() {
           </div>
           <TabBar />
         </div>
-        {/* Sheets and banners layers: positioned against the phone screen so they cover the status bar too. */}
-        <div data-layer="sheets" className="pointer-events-none absolute inset-0 z-40" />
-        <div data-layer="banners" className="pointer-events-none absolute inset-x-0 top-0 z-50" />
+        {/* Positioned against the phone screen: sheets cover the status bar and tab bar; banners
+            sit just under the Dynamic Island (z-50), which stays drawn over them as they drop in. */}
+        <div data-layer="sheets" className="pointer-events-none absolute inset-0 z-40">
+          <AnimatePresence>
+            {sheet?.id === 'add' && <AddChoreSheet key="add" />}
+            {sheet?.id === 'swap' && sheet.choreId !== undefined && (
+              <SwapSheet key={`swap/${sheet.choreId}`} choreId={sheet.choreId} />
+            )}
+          </AnimatePresence>
+        </div>
+        <div data-layer="banners" className="pointer-events-none absolute inset-x-0 top-[56px] z-[45] px-2">
+          <BannerStack />
+        </div>
         <LockedBubble />
       </DeadTapCatcher>
     </MotionConfig>
