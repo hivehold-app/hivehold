@@ -44,7 +44,8 @@ export function PhoneFrame({ children, clock }: { children: ReactNode; clock: Cl
         <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[55px] bg-paper">
           <div className="absolute left-1/2 top-[11px] z-50 h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black" />
           <StatusBar clock={clock} />
-          <div className="relative min-h-0 flex-1">{children}</div>
+          {/* Not positioned: the screen is the containing block, so sheets can cover the status bar. */}
+          <div className="min-h-0 flex-1">{children}</div>
           <div className="pointer-events-none absolute bottom-2 left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink" />
         </div>
       </div>

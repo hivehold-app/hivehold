@@ -28,7 +28,7 @@ export function ChunkyButton({
       id={id}
       onTap={onTap}
       locked={locked}
-      className={`rounded-2xl border-2 border-ink px-5 py-3 font-display text-[17px] font-semibold text-ink shadow-[0_3px_0_var(--color-ink)] transition-[translate,box-shadow] duration-75 active:translate-y-[3px] active:shadow-none ${TONES[tone]} ${className}`}
+      className={`rounded-2xl border-2 border-ink px-5 py-3 font-display text-[17px] font-semibold text-ink shadow-[0_3px_0_var(--color-ink)] transition-[translate] duration-75 active:translate-y-[3px] active:shadow-none ${TONES[tone]} ${className}`}
     >
       {children}
     </Tappable>

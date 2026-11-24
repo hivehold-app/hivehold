@@ -5,12 +5,11 @@ import { Flame } from '@phosphor-icons/react'
 // Flame + number; the number pops whenever the streak changes (not on mount).
 export function StreakBadge({ streak }: { streak: number }) {
   const controls = useAnimationControls()
-  const first = useRef(true)
+  // Compare with the last value, not a first-run flag: StrictMode runs effects twice.
+  const prev = useRef(streak)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
+    if (prev.current === streak) return
+    prev.current = streak
     void controls.start({ scale: [1, 1.4, 1], transition: { duration: 0.35 } })
   }, [streak, controls])
 

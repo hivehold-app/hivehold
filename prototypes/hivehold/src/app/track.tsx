@@ -75,7 +75,7 @@ export function DeadTapCatcher({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="relative h-full w-full" onPointerDown={handlePointerDown}>
+    <div className="h-full w-full" onPointerDown={handlePointerDown}>
       {children}
     </div>
   )
