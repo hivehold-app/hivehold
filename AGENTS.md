@@ -10,7 +10,8 @@ This repo holds **high-fidelity, clickable prototypes** of Hivehold: web pages t
 
 - Research, requirements and the concept are done. They're summarised in `docs/`.
 - No Hivehold prototype code exists yet. `prototypes/` is empty.
-- **Next step:** write the design spec for the Hivehold prototype. After that, build it.
+- The design spec is approved: `docs/superpowers/specs/2026-11-24-hivehold-prototype-design.md`.
+- **Next step:** write the implementation plan, then build it in `prototypes/hivehold/`.
 
 ## Reading order
 

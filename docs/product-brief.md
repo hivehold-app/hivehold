@@ -18,7 +18,7 @@ A **high-fidelity, clickable prototype** **(decision)**: a web page that shows a
 
 - **Stack:** React + Tailwind CSS **(decision)**. No backend or database. All state is in memory and resets on reload. *(`prototype-plan.md`)*
 - **Used for:** (1) a usability study with about 10 first-time users (`usability-study.md`) and (2) a booth demo where strangers use it with no help (`demo-showcase.md`).
-- **Next step:** a design spec for this prototype. That's the job of the agent reading this.
+- **Design spec:** `docs/superpowers/specs/2026-11-24-hivehold-prototype-design.md` (approved 2026-11-24). It settles the §8 open items. **Next step:** the implementation plan, then the build.
 
 ## 3. Users and household
 
@@ -65,7 +65,7 @@ The study also measures **taps per action** and **times the user gets lost** (a 
 - **Home screen:** Maya's assigned to-do list with clear overdue and due-today states, plus access to the calendar and ledger (chore history), and the hive health meter.
 - **Mark a chore done** (log it).
 - **Swap a chore** with a housemate (Jordan in the study), with the other person accepting and a clear confirmation (requirement C, ≤ 3 steps).
-- **Raise a concern**, anonymous allowed (requirement E). Keep the number of taps low.
+- ~~**Raise a concern**~~: visible but **locked** in the prototype **(decision, Nov 24)**. The study focuses on A, B and C only.
 - **Household status:** who has which chore and what's overdue.
 - **Add a task** (one of the "three distinct actions" whose taps the study counts).
 - **Push-notification simulation:** a timed popup styled as an iOS notification. The study's **trash reminder** must be actionable, so the chore can be logged from it.
@@ -86,7 +86,7 @@ These come from AI-generated concept mockups (`reference/`, `shark-tank-pitch.md
 - **From Common Ground:** a shared house-health meter as the main goal rather than a leaderboard; trade cards that show each housemate's availability; "Busy week" cover cards; system messages that describe tasks rather than people ("Bins is overdue", never "Sam is lazy"); a small, purposeful celebration when someone accepts a swap; respecting reduce-motion.
 - **From Nudge:** a bot persona delivering reminders with quick-reply buttons; a calendar-aware swap that proposes options. This is the most direct model for how the Queen Bee could talk.
 
-## 8. Still open (for the spec to decide)
+## 8. Formerly open (now settled by the design spec)
 
 - Names, colours and avatars for the other two housemates.
 - Whether honey pots exist and how they relate to hive health.
