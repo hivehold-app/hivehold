@@ -1,9 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { PresentApp } from '@/present/PresentApp'
 import '@/styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <h1 className="font-display text-ink">Hivehold</h1>
+    <PresentApp />
   </StrictMode>,
 )

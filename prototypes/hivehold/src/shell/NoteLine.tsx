@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { motion } from 'motion/react'
 import { Scribble } from './Scribble'
 
 export const LINE_HEIGHT = 34 // px, the notepad's rule spacing
@@ -31,9 +32,43 @@ function measureLines(box: HTMLElement, end: HTMLElement): number[] {
 
 const sameLines = (a: number[], b: number[]) => a.length === b.length && a.every((w, i) => w === b[i])
 
+// A faint wavy pencil underline that wiggles under the text for ~1.2 s.
+function NudgeUnderline() {
+  return (
+    <motion.svg
+      aria-hidden
+      viewBox="0 0 100 6"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute -bottom-[2px] left-0 h-[6px] w-full text-graphite/50"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: [0, 1, 1, 0], x: [0, -3, 3, -2, 2, 0] }}
+      transition={{ duration: 1.2 }}
+    >
+      <path
+        d="M0 3 Q6 0 12 3 T24 3 T36 3 T48 3 T60 3 T72 3 T84 3 T96 3 T108 3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.4}
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </motion.svg>
+  )
+}
+
 // One handwritten line on the notepad; crossed lines get a scribble through
-// every wrapped line of the text.
-export function NoteLine({ text, crossed, marker }: { text: string; crossed?: 'done' | 'skipped'; marker?: ReactNode }) {
+// every wrapped line of the text, and a nudged line a wiggling underline.
+export function NoteLine({
+  text,
+  crossed,
+  marker,
+  nudge,
+}: {
+  text: string
+  crossed?: 'done' | 'skipped'
+  marker?: ReactNode
+  nudge?: boolean
+}) {
   const box = useRef<HTMLSpanElement>(null)
   const end = useRef<HTMLSpanElement>(null)
   const [lines, setLines] = useState<number[]>([])
@@ -55,11 +90,16 @@ export function NoteLine({ text, crossed, marker }: { text: string; crossed?: 'd
   }, [crossed])
 
   return (
-    <div data-note-line data-crossed={crossed} className="flex items-start gap-2 font-hand text-[24px] leading-[34px] text-ink">
+    <div
+      data-note-line
+      data-crossed={crossed}
+      data-nudge={nudge || undefined}
+      className="flex items-start gap-2 font-hand text-[24px] leading-[34px] text-ink">
       {marker ?? <HexBullet />}
       <span ref={box} className={`relative ${crossed ? 'text-ink/60' : ''}`}>
         {text}
         <span ref={end} />
+        {nudge && <NudgeUnderline />}
         {crossed &&
           lines.map((width, i) => (
             <Scribble
