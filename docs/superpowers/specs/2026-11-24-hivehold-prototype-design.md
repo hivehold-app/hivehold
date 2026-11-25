@@ -453,7 +453,7 @@ One row per task, columns in this order (matches the coding sheet, then extras):
 ## 11. Shell details
 
 - **Desk:** `desk` colour with subtle paper-fibre noise (tiny inline SVG `feTurbulence` or a small PNG) and a very faint embossed honeycomb pattern.
-- **Notepad:** off-white, faint blue-grey ruled lines and a red margin line, torn top edge (SVG mask), soft shadow, −2° tilt. A yellow pencil lies along its bottom edge (decorative; it "lifts" slightly when a scribble animates).
+- **Notepad:** off-white, faint blue-grey ruled lines and a red margin line, torn top edge (SVG mask), soft shadow, −2° tilt.
 - **Scribble:** a pre-drawn hand-scribble SVG path per line width (2–3 variants chosen at random), `graphite` stroke, drawn left→right over ~450 ms with a soft pencil sound (if sound on).
 - **Page flip:** Motion 3D `rotateX` curl from the top binding (~700 ms), next page revealed underneath. Reduced motion: crossfade.
 - **Celebrations:** per cross-off (scribble + tiny pencil tick sound), per chapter (page flip + Queen Bee reaction in the app), per story end (doodle bee + "bzzz!" + confetti).

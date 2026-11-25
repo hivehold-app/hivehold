@@ -466,7 +466,7 @@ export function NoteLine(props: { text: string; crossed?: 'done' | 'skipped'; ma
 export const sound: { enabled: boolean; setEnabled(v: boolean): void; scribble(): void; page(): void; bzzz(): void };
 ```
 - **Desk**: `desk` colour, inline SVG `feTurbulence` paper-fibre noise, faint embossed honeycomb pattern.
-- **Notepad**: off-white, blue-grey rules, red margin line, torn top edge (SVG mask), soft shadow, −2° tilt, decorative yellow pencil along the bottom that lifts while a scribble draws. Shows the chapter title, the situation line, then visible items. Revealed items write in (clip-path left→right, ~600 ms).
+- **Notepad**: off-white, blue-grey rules, red margin line, torn top edge (SVG mask), soft shadow, −2° tilt. Shows the chapter title, the situation line, then visible items. Revealed items write in (clip-path left→right, ~600 ms).
 - **Scribble**: 3 pre-drawn zigzag SVG paths, one picked at random per line, `graphite`, animated `pathLength 0→1` over ~450 ms; `sound.scribble()`. Skipped items get a lighter dashed strike.
 - **PageFlip**: `rotateX` curl from the top binding over `FLIP_MS`, next page underneath; reduced motion → crossfade; `sound.page()`.
 - **CoverPage**: "Hivehold", DoodleBee, "You're Maya. Four bees, one hive.", button "open the notebook" → `useStory.begin()`.

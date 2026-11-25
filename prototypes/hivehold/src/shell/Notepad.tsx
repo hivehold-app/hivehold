@@ -45,29 +45,6 @@ function Sheet({ children }: { children?: ReactNode }) {
   )
 }
 
-// Decorative pencil along the bottom edge; it lifts a little each time a line is crossed.
-function Pencil({ lifts }: { lifts: number }) {
-  return (
-    <motion.div
-      key={lifts}
-      aria-hidden
-      className="pointer-events-none absolute -bottom-5 left-8 w-[78%]"
-      initial={{ rotate: 3 }}
-      animate={lifts > 0 ? { y: [0, -10, -10, 0], rotate: [3, 0, 0, 3] } : undefined}
-      transition={{ duration: 0.75, times: [0, 0.15, 0.75, 1] }}
-    >
-      <svg viewBox="0 0 280 18" className="h-auto w-full drop-shadow-[0_4px_3px_rgba(31,26,20,0.25)]">
-        <rect x="0" y="2" width="18" height="14" rx="4" className="fill-redpencil/70" />
-        <rect x="16" y="2" width="14" height="14" className="fill-graphite/40" />
-        <rect x="30" y="2" width="214" height="14" className="fill-honey" />
-        <rect x="30" y="7" width="214" height="2" className="fill-amber/50" />
-        <path d="M244 2 L272 9 L244 16 Z" className="fill-amber/30" />
-        <path d="M264 7 L280 9 L264 11 Z" className="fill-graphite" />
-      </svg>
-    </motion.div>
-  )
-}
-
 function ChapterPage({ renderItem }: { renderItem: ItemRenderer }) {
   const s = useStory()
   const chapter = chapterAt(s.index)
@@ -99,7 +76,6 @@ function ChapterPage({ renderItem }: { renderItem: ItemRenderer }) {
 export function Notepad({ renderItem, ending }: { renderItem: ItemRenderer; ending?: ReactNode }) {
   const phase = useStory((s) => s.phase)
   const index = useStory((s) => s.index)
-  const lifts = useStory((s) => Object.keys(s.crossed).length)
   const page = phase === 'cover' ? 'cover' : phase === 'ending' ? 'ending' : `ch-${index}`
 
   return (
@@ -115,7 +91,6 @@ export function Notepad({ renderItem, ending }: { renderItem: ItemRenderer; endi
           {phase === 'ending' && <EndingPage>{ending}</EndingPage>}
         </Sheet>
       </PageFlip>
-      <Pencil lifts={lifts} />
     </div>
   )
 }
