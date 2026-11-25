@@ -65,5 +65,10 @@ export function startTrashReminder(): () => void {
   }
 
   cancelFallback = later(REMINDER.fallbackMs, show)
-  return stop
+  // The chapter's cleanup also takes down a banner still showing, so it can't
+  // be tapped on a later page (a late log there would reset Maya's streak).
+  return () => {
+    stop()
+    if (useApp.getState().notifications.some((n) => n.id === 'trash')) useApp.getState().dismissNotification('trash')
+  }
 }

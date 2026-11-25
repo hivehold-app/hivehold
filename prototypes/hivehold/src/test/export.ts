@@ -171,5 +171,6 @@ export function downloadText(name: string, text: string, mime: string): void {
   document.body.appendChild(a)
   a.click()
   a.remove()
-  URL.revokeObjectURL(url)
+  // WebKit cancels the download if the URL is revoked synchronously.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

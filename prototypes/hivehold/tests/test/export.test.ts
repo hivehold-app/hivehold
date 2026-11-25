@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HEALTH_START } from '@/app/rules'
 import { useApp } from '@/app/store'
-import { CSV_COLUMNS, buildExport, fileName, toCsv, type Note, type QuizAttempt } from '@/test/export'
+import { CSV_COLUMNS, buildExport, downloadText, fileName, toCsv, type Note, type QuizAttempt } from '@/test/export'
 import { TASKS, TASK_ORDER } from '@/test/tasks'
 import type { TaskSummary } from '@/test/tracker'
 
@@ -129,5 +129,29 @@ describe('export', () => {
     expect(f.tasks[1].startedAt).toBe('2026-11-25T22:30:01.000Z')
     expect(f.tasks[0]).not.toHaveProperty('startedAtMs')
     expect(f.tasks[0]).not.toHaveProperty('endedAtMs')
+  })
+})
+
+describe('downloadText', () => {
+  const { createObjectURL, revokeObjectURL } = URL
+  afterEach(() => {
+    vi.useRealTimers()
+    URL.createObjectURL = createObjectURL
+    URL.revokeObjectURL = revokeObjectURL
+  })
+
+  // WebKit cancels a blob download whose URL is revoked straight after click().
+  it('revokes the object URL only after a delay', () => {
+    vi.useFakeTimers()
+    const revoke = vi.fn()
+    URL.createObjectURL = () => 'blob:probe'
+    URL.revokeObjectURL = revoke
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    downloadText('a.json', '{}', 'application/json')
+    expect(click).toHaveBeenCalledTimes(1)
+    expect(revoke).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1000)
+    expect(revoke).toHaveBeenCalledWith('blob:probe')
+    click.mockRestore()
   })
 })

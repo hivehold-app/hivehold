@@ -152,6 +152,7 @@ export function resume(snap: Snapshot): void {
       if (chapterAt(s.index + 1)) useStory.getState().jumpTo(s.index + 1)
       else {
         useApp.getState().setLocks([])
+        useApp.getState().goHome()
         useStory.setState({ phase: 'ending' })
         emit({ type: 'story.ended' })
       }

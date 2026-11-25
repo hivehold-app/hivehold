@@ -8,10 +8,29 @@ import process from 'node:process'
 const DIST = 'dist'
 const manifest = JSON.parse(readFileSync(join(DIST, '.vite/manifest.json'), 'utf8'))
 
-// The marker TestApp sets on <body>, plus quiz copy that only src/test/quizzes.ts
-// holds. Quiz ids like "longest-streak" can't be used: story/chapters.ts names
-// them as quizId, so they legitimately ship in the shared chunk.
-const FORBIDDEN = ['__HIVEHOLD_TEST_LAYER__', 'Jordan · counters', 'have another look']
+// One literal per src/test module, each found nowhere else in src/ and kept
+// verbatim by the minifier (strings, object keys and regex sources are). Quiz ids
+// like "longest-streak" can't be used: story/chapters.ts names them as quizId,
+// so they legitimately ship in the shared chunk.
+const FORBIDDEN = [
+  '__HIVEHOLD_TEST_LAYER__', // marker.ts
+  'Jordan · counters', // quizzes.ts
+  'have another look', // quizzes.ts
+  'wrapup', // session.ts (and TestApp.tsx, which has no literal of its own)
+  '[^a-z]+', // checkAnswer.ts
+  'home.chore.vacuum.open', // tasks.ts
+  '[^.]+\\.chore\\.trash\\.', // tracker.ts
+  'lostIncidents', // export.ts
+  'hivehold.session', // persist.ts
+  'resumed after refresh', // persist.ts
+  'Facilitator only', // ui/Setup.tsx
+  'Session note', // ui/FacilitatorStrip.tsx
+  'retry-note', // ui/StickyQuiz.tsx
+  'quiz-marker', // ui/TestItem.tsx
+  'How hard was it to log the chore as done?', // ui/Survey.tsx
+  'you were a great bee', // ui/Thanks.tsx
+  'Download JSON', // ui/WrapUp.tsx
+]
 
 function closure(key, seen = new Set()) {
   if (seen.has(key)) return seen

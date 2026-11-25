@@ -129,7 +129,7 @@ export function StickyQuiz({
           key={misses}
           data-testid="retry-note"
           aria-live="polite"
-          className="mt-2 rotate-[-2deg] font-pencil text-[20px] leading-[28px] text-redpencil"
+          className="mt-2 rotate-[-2deg] font-pencil text-[22px] leading-[28px] text-redpencil"
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}

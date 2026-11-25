@@ -10,6 +10,8 @@ const forbidden = {
   'src/shell/**': ['test', 'present'],
   'src/present/**': ['test'],
   'src/test/**': ['present'],
+  // Only src/entries/test.tsx may pull in the test layer.
+  'src/entries/present.tsx': ['test'],
 }
 
 // esquery regex literals cannot contain "/", so the selector spells it /.

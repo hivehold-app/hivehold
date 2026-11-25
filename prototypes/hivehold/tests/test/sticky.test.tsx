@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { emit } from '@/events/bus'
 import { useApp } from '@/app/store'
 import { useStory } from '@/story/engine'
 import { Notepad } from '@/shell/Notepad'
@@ -33,6 +34,8 @@ describe('StickyQuiz', () => {
     expect(onAttempt).toHaveBeenCalledWith('Maya · trash', false)
     const note = await screen.findByTestId('retry-note')
     expect(RETRY_LINES).toContain(note.textContent)
+    // Spec §5.5: handwriting is never smaller than 22 px.
+    expect(note.className).toContain('text-[22px]')
     expect(screen.getByRole('radio', { name: 'Maya · trash' })).toBeDisabled()
     expect(container.textContent?.toLowerCase()).not.toContain('wrong')
     expect(onCorrect).not.toHaveBeenCalled()
@@ -91,6 +94,9 @@ describe('TestItem', () => {
   it('keeps the sticky off a blocked quiz', () => {
     act(() => useStory.getState().jumpTo(1))
     render(<Notepad renderItem={TestItem} />)
+    // Until the reminder shows, the quiz that follows the bins stays off the page.
+    expect(screen.queryByTestId('quiz-marker')).toBeNull()
+    act(() => emit({ type: 'notification.shown', id: 'trash' }))
     expect(screen.getByTestId('quiz-marker')).toBeInTheDocument()
     expect(screen.queryByTestId('sticky')).toBeNull()
   })

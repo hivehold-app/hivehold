@@ -72,6 +72,41 @@ describe('story engine', () => {
     expect(events).toContainEqual({ type: 'story.itemRevealed', itemId: 'c2-bins' })
   })
 
+  it('keeps the reminder quiz hidden while the bins item it follows is hidden', () => {
+    story().init('test')
+    story().jumpTo(1)
+    expect(visibleIds()).not.toContain('c2-reminder')
+    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    expect(visibleIds()).toContain('c2-bins')
+    expect(visibleIds()).toContain('c2-reminder')
+  })
+
+  it('dismisses the trash banner and stops the reminder when ch2 ends on a skip', () => {
+    story().init('test')
+    story().jumpTo(1)
+    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    expect(useApp.getState().notifications.map((n) => n.id)).toContain('trash')
+    useApp.getState().addChore({ name: 'Water plants', day: 'Thu', owner: 'maya' })
+    story().cross('c2-bins', 'skipped')
+    story().cross('c2-reminder', 'skipped')
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().index).toBe(2)
+    expect(useApp.getState().notifications.map((n) => n.id)).not.toContain('trash')
+    const before = trashShown()
+    vi.advanceTimersByTime(REMINDER.repeatMs * 3)
+    expect(trashShown()).toBe(before)
+  })
+
+  it('greets Maya for the time of day at each chapter start', () => {
+    story().init('test')
+    story().begin()
+    expect(useApp.getState().queen.line).toMatch(/^Good morning, Maya!/)
+    story().jumpTo(1)
+    expect(useApp.getState().queen.line).toMatch(/^Good evening, Maya!/)
+    story().jumpTo(3)
+    expect(useApp.getState().queen.line).toMatch(/^Good evening, Maya!/)
+  })
+
   it('reveals and crosses bins when trash is logged before any banner', () => {
     story().init('test')
     story().jumpTo(1)
@@ -179,6 +214,20 @@ describe('story engine', () => {
     expect(story().phase).toBe('ending')
     expect(events).toContainEqual({ type: 'story.chapterEnded', chapterId: 'ch4' })
     expect(events).toContainEqual({ type: 'story.ended' })
+  })
+
+  it('takes the phone back to Home at the ending so the proud Queen line shows', () => {
+    story().init('test')
+    story().jumpTo(3)
+    useApp.getState().selectTab('hive')
+    useApp.getState().push({ id: 'chore', choreId: 'bathroom' })
+    story().cross('c4-late')
+    story().cross('c4-streak')
+    story().cross('c4-trend')
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().phase).toBe('ending')
+    expect(useApp.getState().tab).toBe('home')
+    expect(useApp.getState().stack).toEqual([{ id: 'home' }])
   })
 
   it('restart() resets the app to health 68 and returns to the cover', () => {

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { emit, subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
-import { useApp } from '@/app/store'
+import { greetingFor, useApp } from '@/app/store'
 import { CHAPTERS } from './chapters'
 import type { ActionItem, Chapter, Item, Mode } from './types'
 
@@ -39,7 +39,16 @@ export function resolveItems(ch: Chapter, mode: Mode): Item[] {
   })
 }
 
-const isHidden = (item: Item, s: StoryState) => item.kind === 'action' && !!item.hiddenUntil && !s.revealed[item.id]
+// An item also stays hidden while the item it follows is, so a follow-up line
+// can't give away a reminder that hasn't arrived yet. `seen` stops an `after`
+// cycle (a chapter with one could never finish anyway) from recursing forever.
+function isHidden(item: Item, s: StoryState, seen = new Set<string>()): boolean {
+  if (item.kind === 'action' && item.hiddenUntil && !s.revealed[item.id]) return true
+  if (!item.after || seen.has(item.id)) return false
+  seen.add(item.id)
+  const target = s.items.find((i) => i.id === item.after)
+  return !!target && isHidden(target, s, seen)
+}
 export const isBlocked = (item: Item, s: StoryState): boolean => !!item.after && !s.crossed[item.after]
 
 export function visibleItems(s: StoryState): Item[] {
@@ -79,10 +88,11 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
   const startChapter = (index: number): void => {
     const ch = chapters[index]
     // Every chapter starts from the same screen with its own locks (spec §6.4).
-    const { setLocks, goHome, setClock } = useApp.getState()
+    const { setLocks, goHome, setClock, setQueen } = useApp.getState()
     setLocks(ch.locks ?? [])
     goHome()
     setClock(ch.clock)
+    setQueen(greetingFor(ch.clock), 'cheerful')
     set({ phase: 'chapter', index, items: resolveItems(ch, get().mode), crossed: {}, revealed: {} })
     cleanup = ch.enter?.() ?? null
     emit({ type: 'story.chapterStarted', chapterId: ch.id })
@@ -122,7 +132,9 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
         if (get().index + 1 < chapters.length) {
           startChapter(get().index + 1)
         } else {
+          // The Queen's proud ending line shows on Home.
           useApp.getState().setLocks([])
+          useApp.getState().goHome()
           set({ phase: 'ending' })
           emit({ type: 'story.ended' })
         }

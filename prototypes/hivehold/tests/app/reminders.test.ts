@@ -98,4 +98,13 @@ describe('trash reminder', () => {
     vi.advanceTimersByTime(60000)
     expect(shown()).toBe(0)
   })
+
+  it('stopping it takes down a banner still showing', () => {
+    vi.advanceTimersByTime(REMINDER.fallbackMs + REMINDER.collapseMs)
+    expect(trashNotif()?.collapsed).toBe(true)
+    stop()
+    expect(trashNotif()).toBeUndefined()
+    vi.advanceTimersByTime(REMINDER.repeatMs * 3)
+    expect(shown()).toBe(1)
+  })
 })

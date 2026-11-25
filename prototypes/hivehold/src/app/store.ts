@@ -88,17 +88,26 @@ function ledgerTime(c: Clock): string {
   return `${c.day} ${hour12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`
 }
 
+// The Queen's line of the day, fitted to the time on the phone's clock.
+export function greetingFor(c: Clock): string {
+  const h = Number(c.time.split(':')[0])
+  if (h < 12) return 'Good morning, Maya! The hive is humming along nicely today.'
+  if (h < 17) return 'Good afternoon, Maya! The hive is keeping busy.'
+  return 'Good evening, Maya! The hive is settling in for the night.'
+}
+
 const addHealth = (h: number, delta: number) => Math.min(HEALTH_MAX, h + delta)
 
 function initialState(): AppState {
+  const start = seed()
   return {
-    ...seed(),
+    ...start,
     tab: 'home',
     stack: [{ id: 'home' }],
     sheet: null,
     notifications: [],
     pendingSwap: null,
-    queen: { line: 'Good morning, Maya! The hive is humming along nicely today.', mood: 'cheerful' },
+    queen: { line: greetingFor(start.clock), mood: 'cheerful' },
     lockedBubble: null,
     locks: [],
   }
