@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react'
 export const FRAME_WIDTH = 417
 export const FRAME_HEIGHT = 876
 
-const fit = () => Math.min(1, (0.88 * window.innerHeight) / FRAME_HEIGHT)
+const GUTTER = 16 // px kept clear on each side on narrow screens
 
-// The phone renders at native pt size and is scaled to ≤ 88% of the viewport height.
+const fit = () =>
+  Math.min(1, (0.88 * window.innerHeight) / FRAME_HEIGHT, (window.innerWidth - 2 * GUTTER) / FRAME_WIDTH)
+
+// The phone renders at native pt size and is scaled to ≤ 88% of the viewport
+// height, and narrow enough to fit the viewport width with a gutter.
 export function useFitScale(): number {
   const [scale, setScale] = useState(fit)
   useEffect(() => {

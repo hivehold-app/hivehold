@@ -5,20 +5,21 @@ export const NUDGE_MS = 1200
 const DEAD_TAPS = 3
 
 // Present mode has no route data, so "off-path" means a tap on a locked control
-// or three dead taps with no real tap between them. Returns whether the
-// notepad's first open line should wiggle right now.
-export function useNudge(): boolean {
-  const [nudging, setNudging] = useState(false)
+// or three dead taps with no real tap between them. Returns 0, or the count of
+// the nudge now wiggling the notepad's first open line (a new count replays it).
+export function useNudge(): number {
+  const [nudge, setNudge] = useState(0)
 
   useEffect(() => {
     let deadTaps = 0
+    let count = 0
     let timer: ReturnType<typeof setTimeout> | null = null
     const nudge = () => {
       if (timer) clearTimeout(timer)
-      setNudging(true)
+      setNudge(++count)
       timer = setTimeout(() => {
         timer = null
-        setNudging(false)
+        setNudge(0)
       }, NUDGE_MS)
     }
     const unsubscribe = subscribe((e) => {
@@ -35,5 +36,5 @@ export function useNudge(): boolean {
     }
   }, [])
 
-  return nudging
+  return nudge
 }

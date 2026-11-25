@@ -23,6 +23,7 @@ export function EndingPage({ children }: { children?: ReactNode }) {
 
   return (
     <div className="flex flex-col items-center gap-2 pb-6 text-center font-hand">
+      {/* The bee stays inside the page's text column and lands below its "bzzz!". */}
       <div className="relative h-[110px] w-full">
         <motion.svg
           aria-hidden
@@ -45,8 +46,8 @@ export function EndingPage({ children }: { children?: ReactNode }) {
         </motion.svg>
         <motion.div
           className="absolute inset-0"
-          initial={{ x: '-12%', y: 30 }}
-          animate={{ x: ['-12%', '30%', '62%', '84%'], y: [30, 0, 22, -6] }}
+          initial={{ x: '0%', y: 30 }}
+          animate={{ x: ['0%', '28%', '52%', '70%'], y: [30, 0, 22, 34] }}
           transition={ZIP}
         >
           <DoodleBee size={52} />

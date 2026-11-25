@@ -56,6 +56,25 @@ describe('PresentApp', () => {
     expect(useStory.getState().phase).toBe('cover')
   })
 
+  it('"play again" on the ending page returns to the cover', () => {
+    render(<PresentApp />)
+    openNotebook()
+    act(() => useStory.setState({ phase: 'ending' }))
+    expect(screen.getByText('the hive is happy :)')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'play again' }))
+    expect(useStory.getState().phase).toBe('cover')
+  })
+
+  it('folds a revealed hint away when the story starts over', () => {
+    render(<PresentApp />)
+    openNotebook()
+    fireEvent.click(screen.getByRole('button', { name: 'stuck?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'start over' }))
+    openNotebook()
+    expect(screen.queryByText("Open the chore that's marked late to see whose it is.")).toBeNull()
+    expect(screen.getByRole('button', { name: 'stuck?' })).toBeInTheDocument()
+  })
+
   it('toggles sound, off by default', () => {
     render(<PresentApp />)
     fireEvent.click(screen.getByRole('button', { name: 'sound: off' }))
@@ -74,6 +93,19 @@ describe('PresentApp', () => {
     expect(line(TODAY)).not.toHaveAttribute('data-nudge')
     act(() => vi.advanceTimersByTime(1200))
     expect(line(LATE)).not.toHaveAttribute('data-nudge')
+  })
+
+  it('replays the wiggle when nudged again mid-wiggle', () => {
+    vi.useFakeTimers()
+    render(<PresentApp />)
+    openNotebook()
+    act(() => emit({ type: 'locked.tapped', target: 'ledger.raise' }))
+    const first = line(LATE)!.querySelector('[data-nudge-underline]')
+    act(() => vi.advanceTimersByTime(600))
+    act(() => emit({ type: 'locked.tapped', target: 'ledger.raise' }))
+    const second = line(LATE)!.querySelector('[data-nudge-underline]')
+    expect(second).not.toBeNull()
+    expect(second).not.toBe(first)
   })
 
   it('nudges after three dead taps in a row, not when a real tap breaks the run', () => {

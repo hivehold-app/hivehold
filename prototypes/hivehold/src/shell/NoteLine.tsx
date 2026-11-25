@@ -37,6 +37,7 @@ function NudgeUnderline() {
   return (
     <motion.svg
       aria-hidden
+      data-nudge-underline
       viewBox="0 0 100 6"
       preserveAspectRatio="none"
       className="pointer-events-none absolute -bottom-[2px] left-0 h-[6px] w-full text-graphite/50"
@@ -57,7 +58,8 @@ function NudgeUnderline() {
 }
 
 // One handwritten line on the notepad; crossed lines get a scribble through
-// every wrapped line of the text, and a nudged line a wiggling underline.
+// every wrapped line of the text. A positive `nudge` draws a wiggling
+// underline; each new count replays it.
 export function NoteLine({
   text,
   crossed,
@@ -67,7 +69,7 @@ export function NoteLine({
   text: string
   crossed?: 'done' | 'skipped'
   marker?: ReactNode
-  nudge?: boolean
+  nudge?: number
 }) {
   const box = useRef<HTMLSpanElement>(null)
   const end = useRef<HTMLSpanElement>(null)
@@ -93,13 +95,13 @@ export function NoteLine({
     <div
       data-note-line
       data-crossed={crossed}
-      data-nudge={nudge || undefined}
+      data-nudge={nudge ? '' : undefined}
       className="flex items-start gap-2 font-hand text-[24px] leading-[34px] text-ink">
       {marker ?? <HexBullet />}
       <span ref={box} className={`relative ${crossed ? 'text-ink/60' : ''}`}>
         {text}
         <span ref={end} />
-        {nudge && <NudgeUnderline />}
+        {!!nudge && <NudgeUnderline key={nudge} />}
         {crossed &&
           lines.map((width, i) => (
             <Scribble

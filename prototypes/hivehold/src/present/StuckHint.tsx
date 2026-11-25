@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isBlocked, useStory, visibleItems, type StoryState } from '@/story/engine'
 import type { Item } from '@/story/types'
 
@@ -11,7 +11,7 @@ export function firstOpenItem(s: StoryState): Item | undefined {
 
 // A "stuck?" pencil link under the page; tapped, it writes a one-line hint for
 // the current line in red pencil. The hint follows along as lines cross, and
-// folds away again on a new page.
+// folds away again on a new page or when the story starts over.
 export function StuckHint() {
   const hint = useStory((s) => {
     const item = firstOpenItem(s)
@@ -19,6 +19,13 @@ export function StuckHint() {
   })
   const page = useStory((s) => `${s.phase}-${s.index}`)
   const [openOn, setOpenOn] = useState<string | null>(null)
+  useEffect(
+    () =>
+      useStory.subscribe((s) => {
+        if (s.phase === 'cover') setOpenOn(null)
+      }),
+    [],
+  )
 
   if (!hint) return null
   return (

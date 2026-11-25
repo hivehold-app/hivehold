@@ -52,11 +52,12 @@ export function Shell({
               type="button"
               onClick={() => setDrawerOpen((o) => !o)}
               aria-expanded={drawerOpen}
-              className="mx-auto mt-1 block rounded-b-xl bg-paper px-5 pb-1 font-hand text-[22px] text-graphite shadow min-[800px]:hidden"
+              className="mx-auto mt-6 block rounded-b-xl bg-paper px-5 pb-1 font-hand text-[22px] text-graphite shadow min-[800px]:hidden"
             >
               {drawerOpen ? 'fold the notes up' : 'read the notes'}
             </button>
-            {belowPad && <div className="mt-10">{belowPad}</div>}
+            {/* Where the pad hangs off the desk edge, the controls line up with its text instead. */}
+            {belowPad && <div className="mt-10 min-[800px]:max-[1099px]:pl-[56px]">{belowPad}</div>}
           </div>
         </aside>
         <main className="flex shrink-0 justify-center min-[800px]:my-auto min-[800px]:flex-1 min-[1100px]:flex-none">
