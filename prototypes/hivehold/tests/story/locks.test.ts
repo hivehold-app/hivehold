@@ -5,6 +5,8 @@ import { subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
 import { useApp } from '@/app/store'
 import { HiveholdApp } from '@/app/HiveholdApp'
+import { REMINDER } from '@/app/reminders'
+import { CHAPTERS } from '@/story/chapters'
 import { FLIP_DELAY_MS, FLIP_MS, useStory } from '@/story/engine'
 
 // canvas-confetti needs a real canvas.
@@ -68,6 +70,42 @@ describe('chapter locks', () => {
     act(() => useApp.getState().goHome())
     tap('home.chore.trash.check')
     expect(chore('trash').doneAt).toBeDefined()
+  })
+
+  it('restart() puts the cover back under chapter 1\'s locks', () => {
+    jumpTo(3)
+    expect(useApp.getState().locks).toEqual([])
+    act(() => story().restart())
+    expect(story().phase).toBe('cover')
+    expect(useApp.getState().locks).toEqual(CHAPTERS[0].locks)
+    tap('home.add')
+    expect(lockedTaps()).toEqual(['home.add'])
+  })
+
+  it('chapter 2: vacuum log is locked from the chore detail', () => {
+    jumpTo(1)
+    openChore('vacuum')
+    tap('chore.vacuum.log')
+    expect(lockedTaps()).toEqual(['chore.vacuum.log'])
+    expect(chore('vacuum').doneAt).toBeUndefined()
+  })
+
+  it('chapter 2: the reminder banner still logs the trash', () => {
+    vi.useFakeTimers()
+    jumpTo(1)
+    act(() => vi.advanceTimersByTime(REMINDER.fallbackMs))
+    tap('banner.trash.log')
+    expect(lockedTaps()).toEqual([])
+    expect(chore('trash').doneAt).toBeDefined()
+    expect(story().crossed['c2-bins']).toBe('done')
+  })
+
+  it('chapter 3: vacuum check is locked on the Hive tab too', () => {
+    jumpTo(2)
+    act(() => useApp.getState().selectTab('hive'))
+    tap('hive.chore.vacuum.check')
+    expect(lockedTaps()).toEqual(['hive.chore.vacuum.check'])
+    expect(chore('vacuum').doneAt).toBeUndefined()
   })
 
   it('chapter 3: vacuum swap opens, vacuum log locked', () => {

@@ -31,9 +31,9 @@ export function AddChoreSheet() {
   const [day, setDay] = useState<Day | null>(null)
   const [owner, setOwner] = useState<PersonId>('maya')
 
-  // A week of days, starting tomorrow.
-  const start = dayIndex(today) + 1
-  const week = DAYS.map((_, i) => DAYS[(start + i) % 7])
+  // Tomorrow through Sunday. A chore has no week, so a wrapped Mon/Tue would
+  // already count as late (rules.isOnTime).
+  const week = DAYS.slice(dayIndex(today) + 1)
   const ready = name.trim() !== '' && day !== null
 
   const save = () => {

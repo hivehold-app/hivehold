@@ -53,12 +53,12 @@ describe('add chore', () => {
     expect(useApp.getState().queen).toEqual({ line: 'Added. The hive thanks you.', mood: 'cheerful' })
   })
 
-  it('starts the day chips at tomorrow and saves nothing until name and day are set', async () => {
+  it('runs the day chips from tomorrow through Sunday and saves nothing until name and day are set', async () => {
     const user = userEvent.setup()
     render(<HiveholdApp />)
     await user.click(el('home.add')!)
     const days = [...document.querySelectorAll('[data-tap^="add.day."]')].map((d) => d.getAttribute('data-tap'))
-    expect(days).toEqual(['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'].map((d) => `add.day.${d}`))
+    expect(days).toEqual(['Thu', 'Fri', 'Sat', 'Sun'].map((d) => `add.day.${d}`))
     await user.click(el('add.save')!)
     await user.type(screen.getByRole('textbox'), 'Descale kettle')
     await user.click(el('add.save')!)
@@ -69,6 +69,15 @@ describe('add chore', () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: 'chore.added', name: 'Descale kettle', day: 'Sat', owner: 'sam' }),
     )
+  })
+
+  it('offers exactly Thu to Sun at the chapter 2 clock (Wed 6:40 pm)', async () => {
+    const user = userEvent.setup()
+    useApp.getState().setClock({ day: 'Wed', time: '18:40' })
+    render(<HiveholdApp />)
+    await user.click(el('home.add')!)
+    const days = [...document.querySelectorAll('[data-tap^="add.day."]')].map((d) => d.getAttribute('data-tap'))
+    expect(days).toEqual(['add.day.Thu', 'add.day.Fri', 'add.day.Sat', 'add.day.Sun'])
   })
 
   it('closes on cancel', async () => {
