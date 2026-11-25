@@ -1,9 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MotionConfig } from 'motion/react'
+import { TestApp } from '@/test/TestApp'
 import '@/styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <h1 className="font-display text-ink">Hivehold · Study</h1>
+    <MotionConfig reducedMotion="user">
+      <TestApp />
+    </MotionConfig>
   </StrictMode>,
 )
