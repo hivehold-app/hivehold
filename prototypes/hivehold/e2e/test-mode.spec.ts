@@ -90,9 +90,9 @@ test('test mode: optimal session exports a clean log', async ({ page }) => {
 
   // Survey, thank-you, wrap-up.
   await expect(page.getByText('a few quick ones')).toBeVisible({ timeout: 10_000 })
-  await rate(page, 'How easy or hard was it to tell what you could do in the app?', 2)
-  await rate(page, 'How hard was it to log the chore as done?', 1)
-  await rate(page, 'How hard was it to swap the chore with Jordan?', 3)
+  await rate(page, 'How easy was it to tell what you could do in the app?', 2)
+  await rate(page, 'How easy was it to log the chore as done?', 1)
+  await rate(page, 'How easy was it to swap the chore with Jordan?', 3)
   await page.getByRole('textbox').fill('cute')
   await page.getByRole('button', { name: 'done' }).click()
   await page.getByRole('button', { name: 'continue (facilitator)' }).click()

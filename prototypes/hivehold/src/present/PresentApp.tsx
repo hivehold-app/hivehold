@@ -8,7 +8,7 @@ import { firstOpenItem, StuckHint } from './StuckHint'
 import { useIdleReset } from './useIdleReset'
 import { useNudge } from './useNudge'
 
-// Present mode (index.html), the booth demo: the story without quizzes, plus a
+// Present mode (present.html), the booth demo: the story without quizzes, plus a
 // hint link, start over / sound controls, and "play again" plus an idle reset
 // on the ending page.
 export function PresentApp() {

@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 
 const tap = (page: Page, id: string) => page.locator(`[data-tap="${id}"]`).click()
 
-// Present mode (index.html): the booth demo's optimal path, cover to ending.
+// Present mode (present.html): the booth demo's optimal path, cover to ending.
 test('present mode: the optimal path ends with a happy hive', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/present.html')
   await page.getByRole('button', { name: 'open the notebook' }).click()
 
   // Chapter 1: look around.

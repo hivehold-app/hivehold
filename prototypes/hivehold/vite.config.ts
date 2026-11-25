@@ -25,7 +25,7 @@ export default defineConfig({
   build: {
     manifest: true,
     rollupOptions: {
-      input: { index: 'index.html', test: 'test.html' },
+      input: { index: 'index.html', present: 'present.html', test: 'test.html' },
     },
   },
 })

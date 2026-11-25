@@ -1,4 +1,4 @@
-// Present-bundle isolation check: nothing from src/test/ may ship in index.html.
+// Bundle isolation check: nothing from src/test/ may ship in index.html (home) or present.html.
 // Walks each entry's JS closure in the Vite manifest and greps it. Run after `npm run build`.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -27,7 +27,7 @@ const FORBIDDEN = [
   'Session note', // ui/FacilitatorStrip.tsx
   'retry-note', // ui/StickyQuiz.tsx
   'quiz-marker', // ui/TestItem.tsx
-  'How hard was it to log the chore as done?', // ui/Survey.tsx
+  'How easy was it to log the chore as done?', // ui/Survey.tsx
   'you were a great bee', // ui/Thanks.tsx
   'Download JSON', // ui/WrapUp.tsx
 ]
@@ -49,14 +49,17 @@ function jsText(entry) {
     .join('\n')
 }
 
-const present = jsText('index.html')
+// The homepage and Present page must both stay free of test-layer code.
+const clean = ['index.html', 'present.html'].map((entry) => [entry, jsText(entry)])
 const test = jsText('test.html')
 let failed = false
 
 for (const s of FORBIDDEN) {
-  if (present.includes(s)) {
-    console.error(`FAIL: index.html bundle contains ${JSON.stringify(s)}`)
-    failed = true
+  for (const [entry, text] of clean) {
+    if (text.includes(s)) {
+      console.error(`FAIL: ${entry} bundle contains ${JSON.stringify(s)}`)
+      failed = true
+    }
   }
   // Guard against a vacuous pass (renamed string, minified away, wrong manifest key).
   if (!test.includes(s)) {
@@ -66,4 +69,4 @@ for (const s of FORBIDDEN) {
 }
 
 if (failed) process.exit(1)
-console.log('check:bundle OK: the present bundle carries no test-layer code')
+console.log('check:bundle OK: the home and present bundles carry no test-layer code')

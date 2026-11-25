@@ -11,9 +11,10 @@ npm run build        # type-check and build to dist/
 npm run preview      # serve dist/ at http://localhost:4173
 ```
 
-## Two pages
+## Pages
 
-- **Present** (`/`, `index.html`): the booth demo. The story without quizzes, a hint link when stuck, and "start over" / sound controls under the notepad.
+- **Home** (`/`, `index.html`): the facilitator's starting point, with links to Test mode and Present mode.
+- **Present** (`/present.html`): the booth demo. The story without quizzes, a hint link when stuck, and "start over" / sound controls under the notepad.
 - **Test** (`/test.html`): the usability study. Facilitator setup (participant ID like `P03`), the story with quiz stickies, a short survey, a thank-you page, then the facilitator wrap-up with JSON and CSV downloads.
 
 ## Facilitator
@@ -31,7 +32,7 @@ npm run preview      # serve dist/ at http://localhost:4173
 ```sh
 npm test             # unit tests (Vitest)
 npm run lint
-npm run build && npm run check:bundle   # the Present bundle carries no Test-mode code
+npm run build && npm run check:bundle   # the Home and Present bundles carry no Test-mode code
 npx playwright install chromium         # once
-npm run e2e          # builds, serves on port 4173, plays both pages end to end
+npm run e2e          # builds, serves on port 4173, checks the homepage links and plays both modes end to end
 ```
