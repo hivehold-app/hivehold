@@ -47,6 +47,11 @@ describe('isOnPath', () => {
     expect(isOnPath(TASKS.T3, tap('home.chore.vacuum.open'))).toBe(true)
   })
 
+  it('counts the accepted banner on-path for T3 and the declined one off', () => {
+    expect(isOnPath(TASKS.T3, tap('banner.swap-accepted-1.open'))).toBe(true)
+    expect(isOnPath(TASKS.T3, tap('banner.swap-declined-1.open'))).toBe(false)
+  })
+
   it('keeps T2 on the trash', () => {
     expect(isOnPath(TASKS.T2, tap('banner.trash.log'))).toBe(true)
     expect(isOnPath(TASKS.T2, tap('home.chore.trash.check'))).toBe(true)

@@ -58,7 +58,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
       'swap.person.jordan',
       'swap.offer.*',
       'swap.send',
-      'banner.swap-*',
+      'banner.swap-accepted-*',
       'chore.back',
     ],
     screens: ['home', 'hive', 'chore'],

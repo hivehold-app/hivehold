@@ -564,7 +564,7 @@ Values:
 | T1 | RQ1 | A | 0 | `home.*`, `tab.home`, `chore.back`, `hive.meter` | home, chore | chapter start |
 | A1 | — (record `[]`) | B | 4 | `home.add`, `hive.add`, `add.*` | home, hive | chapter start |
 | T2 | RQ2 | B | 1 | `banner.trash.*`, `home.chore.trash.*`, `hive.chore.trash.*`, `chore.trash.*`, `chore.back` | home, chore | `notification.shown` id `trash` |
-| T3 | RQ3 | C | 4 | `home.chore.vacuum.open`, `hive.chore.vacuum.open`, `chore.vacuum.swap`, `swap.person.jordan`, `swap.offer.*`, `swap.send`, `banner.swap-*`, `chore.back` | home, hive, chore | chapter start |
+| T3 | RQ3 | C | 4 | `home.chore.vacuum.open`, `hive.chore.vacuum.open`, `chore.vacuum.swap`, `swap.person.jordan`, `swap.offer.*`, `swap.send`, `banner.swap-accepted-*`, `chore.back` | home, hive, chore | chapter start |
 | T4 | RQ1, RQ2 | A | 1 | `tab.hive`, `hive.*`, `tab.home`, `home.*`, `chore.back` | hive, home, chore | chapter start |
 
 `isOnPath`: `ui.tap` → target matches; `ui.deadTap` → false; `locked.tapped` → false; `screen.opened`/`tab.selected` → screen in `screens`; other events → not tap-like (excluded from counts).
