@@ -46,6 +46,23 @@ describe('Shell', () => {
     for (const text of CH1) expect(line(text)).toHaveAttribute('data-crossed', 'done')
   })
 
+  it('strikes through every wrapped line of a crossed item', async () => {
+    // jsdom has no layout: pretend each note wraps onto two 34 px lines.
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(68)
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240)
+    try {
+      render(<Shell />)
+      await openNotebook()
+      act(() => emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'bathroom' }))
+      const strikes = [...line(CH1[0])!.querySelectorAll<SVGElement>('[data-scribble]')]
+      expect(strikes.map((s) => s.style.top)).toEqual(['5px', '39px'])
+      expect(line(CH1[1])!.querySelector('[data-scribble]')).toBeNull()
+    } finally {
+      height.mockRestore()
+      width.mockRestore()
+    }
+  })
+
   it('uses a custom item renderer when one is passed', async () => {
     render(<Shell renderItem={(item, s) => <p data-testid="custom">{`${item.id}:${s.crossed ?? 'open'}`}</p>} />)
     await openNotebook()

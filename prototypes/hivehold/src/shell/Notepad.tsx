@@ -3,12 +3,14 @@ import { motion } from 'motion/react'
 import { chapterAt, isBlocked, useStory, visibleItems } from '@/story/engine'
 import type { Item } from '@/story/types'
 import { CoverPage } from './CoverPage'
+import { LINE_HEIGHT } from './NoteLine'
 import { EndingPage } from './EndingPage'
 import { PageFlip } from './PageFlip'
 
 export type ItemRenderer = (item: Item, state: { crossed?: 'done' | 'skipped'; blocked: boolean }) => ReactNode
 
-const RULE = 34 // px between ruled lines; note text uses the same line height
+const RULE = LINE_HEIGHT // px between ruled lines; every line of text on a page uses it
+const CONTENT_TOP = 50 // px; the first line box starts here and rests on the first rule
 
 // A ragged top edge, as if the page above was torn off.
 const TORN_PATH = (() => {
@@ -21,10 +23,12 @@ const TORN = `url("data:image/svg+xml,${encodeURIComponent(
 )}")`
 
 const SHEET: CSSProperties = {
-  // Red margin line, then faint blue-grey rules.
+  // Red margin line, then faint blue-grey rules along the bottom of each line
+  // box, starting at the content top (none above it).
   backgroundImage: `linear-gradient(90deg, transparent 42px, rgba(200,68,47,0.45) 42px, rgba(200,68,47,0.45) 44px, transparent 44px),
     repeating-linear-gradient(180deg, transparent 0, transparent ${RULE - 1}px, rgba(120,142,168,0.32) ${RULE - 1}px, rgba(120,142,168,0.32) ${RULE}px)`,
-  backgroundPosition: `0 0, 0 ${RULE * 2 - 6}px`,
+  backgroundPosition: `0 0, 0 ${CONTENT_TOP}px`,
+  backgroundRepeat: 'repeat, no-repeat',
   maskImage: `${TORN}, linear-gradient(#000, #000)`,
   maskSize: '100% 12px, 100% calc(100% - 11px)',
   maskPosition: 'top, bottom',
@@ -34,7 +38,7 @@ const SHEET: CSSProperties = {
 function Sheet({ children }: { children?: ReactNode }) {
   return (
     <div className="h-full" style={{ filter: 'drop-shadow(0 10px 14px rgba(31,26,20,0.18))' }}>
-      <div className="h-full min-h-[440px] bg-paper pb-8 pl-[56px] pr-5 pt-[50px]" style={SHEET}>
+      <div className="h-full min-h-[440px] bg-paper pb-8 pl-[56px] pr-5" style={{ ...SHEET, paddingTop: CONTENT_TOP }}>
         {children}
       </div>
     </div>
@@ -47,7 +51,8 @@ function Pencil({ lifts }: { lifts: number }) {
     <motion.div
       key={lifts}
       aria-hidden
-      className="pointer-events-none absolute -bottom-5 left-8 w-[78%] rotate-[3deg]"
+      className="pointer-events-none absolute -bottom-5 left-8 w-[78%]"
+      initial={{ rotate: 3 }}
       animate={lifts > 0 ? { y: [0, -10, -10, 0], rotate: [3, 0, 0, 3] } : undefined}
       transition={{ duration: 0.75, times: [0, 0.15, 0.75, 1] }}
     >

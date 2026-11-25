@@ -9,22 +9,41 @@ const ZIGZAGS = [
   'M2 12 C30 6 52 18 84 11 C120 4 140 19 178 12 C210 7 236 17 262 12 C278 9 290 13 298 12',
 ]
 const SKIP = 'M2 12 C80 10 180 14 298 11'
-const DRAW = { duration: 0.45, ease: 'easeInOut' } as const
+const HEIGHT = 24
 
-// Crosses a note line out, left to right. Done lines get a graphite zigzag;
-// skipped lines a lighter dashed stroke (dashes and pathLength both use the
-// stroke dash array, so the dashed one is revealed with a clip instead).
-export function Scribble({ how }: { how: 'done' | 'skipped' }) {
+// Crosses one line of handwriting out, left to right, centred on a line box
+// `lineHeight` tall at `top`. Done lines get a graphite zigzag; skipped lines a
+// lighter dashed stroke (dashes and pathLength both use the stroke dash array,
+// so the dashed one is revealed with a clip instead). The first line of an
+// item (delay 0) makes the pencil sound for the whole item.
+export function Scribble({
+  how,
+  top,
+  width,
+  lineHeight,
+  delay = 0,
+}: {
+  how: 'done' | 'skipped'
+  top: number
+  width: number
+  lineHeight: number
+  delay?: number
+}) {
   const [path] = useState(() => ZIGZAGS[Math.floor(Math.random() * ZIGZAGS.length)])
+  const draw = { duration: 0.45, ease: 'easeInOut', delay } as const
 
-  useEffect(() => sound.scribble(), [])
+  useEffect(() => {
+    if (delay === 0) sound.scribble()
+  }, [delay])
 
   return (
     <svg
       aria-hidden
+      data-scribble
       viewBox="0 0 300 24"
       preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-x-[-4px] top-1/2 h-[24px] w-[calc(100%+8px)] -translate-y-1/2 overflow-visible text-graphite"
+      className="pointer-events-none absolute left-[-4px] overflow-visible text-graphite"
+      style={{ top: top + (lineHeight - HEIGHT) / 2, width: width + 8, height: HEIGHT }}
     >
       {how === 'done' ? (
         <motion.path
@@ -37,7 +56,7 @@ export function Scribble({ how }: { how: 'done' | 'skipped' }) {
           vectorEffect="non-scaling-stroke"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={DRAW}
+          transition={draw}
         />
       ) : (
         <motion.path
@@ -51,7 +70,7 @@ export function Scribble({ how }: { how: 'done' | 'skipped' }) {
           vectorEffect="non-scaling-stroke"
           initial={{ clipPath: 'inset(0 100% 0 0)' }}
           animate={{ clipPath: 'inset(0 0% 0 0)' }}
-          transition={DRAW}
+          transition={draw}
         />
       )}
     </svg>

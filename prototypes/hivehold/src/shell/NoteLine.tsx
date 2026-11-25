@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Scribble } from './Scribble'
+
+export const LINE_HEIGHT = 34 // px, the notepad's rule spacing
+const STAGGER = 0.3 // s between the strikes of a wrapped item
 
 // A small pencil hexagon, the default bullet.
 function HexBullet() {
@@ -16,14 +19,58 @@ function HexBullet() {
   )
 }
 
-// One handwritten line on the notepad; crossed lines get a scribble over the text.
+// Width of each wrapped line of the text. Uses offset metrics, which ignore the
+// notepad's tilt: line count from the box height, the last line's length from
+// a marker at the end of the text.
+function measureLines(box: HTMLElement, end: HTMLElement): number[] {
+  const count = Math.max(1, Math.round(box.offsetHeight / LINE_HEIGHT))
+  const full = box.offsetWidth
+  const last = end.offsetLeft > 0 ? end.offsetLeft : full
+  return Array.from({ length: count }, (_, i) => (i === count - 1 ? last : full))
+}
+
+const sameLines = (a: number[], b: number[]) => a.length === b.length && a.every((w, i) => w === b[i])
+
+// One handwritten line on the notepad; crossed lines get a scribble through
+// every wrapped line of the text.
 export function NoteLine({ text, crossed, marker }: { text: string; crossed?: 'done' | 'skipped'; marker?: ReactNode }) {
+  const box = useRef<HTMLSpanElement>(null)
+  const end = useRef<HTMLSpanElement>(null)
+  const [lines, setLines] = useState<number[]>([])
+
+  useLayoutEffect(() => {
+    if (!crossed || !box.current || !end.current) return
+    const el = box.current
+    const marker = end.current
+    // Re-measured when the width changes or the handwriting font arrives.
+    const update = () => {
+      const next = measureLines(el, marker)
+      setLines((prev) => (sameLines(prev, next) ? prev : next))
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [crossed])
+
   return (
     <div data-note-line data-crossed={crossed} className="flex items-start gap-2 font-hand text-[24px] leading-[34px] text-ink">
       {marker ?? <HexBullet />}
-      <span className={`relative ${crossed ? 'text-ink/60' : ''}`}>
+      <span ref={box} className={`relative ${crossed ? 'text-ink/60' : ''}`}>
         {text}
-        {crossed && <Scribble how={crossed} />}
+        <span ref={end} />
+        {crossed &&
+          lines.map((width, i) => (
+            <Scribble
+              key={i}
+              how={crossed}
+              top={i * LINE_HEIGHT}
+              width={width}
+              lineHeight={LINE_HEIGHT}
+              delay={i * STAGGER}
+            />
+          ))}
       </span>
     </div>
   )

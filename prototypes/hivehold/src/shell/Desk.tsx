@@ -7,7 +7,7 @@ const HEX_TILE = 'M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100'
 // pressed so faintly into it that it reads as texture, not pattern.
 export function Desk({ children }: { children: ReactNode }) {
   return (
-    <div className="relative h-dvh w-full overflow-x-hidden overflow-y-auto bg-desk min-[800px]:overflow-hidden">
+    <div className="relative h-dvh w-full overflow-x-hidden overflow-y-auto bg-desk">
       <svg aria-hidden className="pointer-events-none fixed inset-0 h-full w-full">
         <defs>
           <filter id="desk-fibre">
