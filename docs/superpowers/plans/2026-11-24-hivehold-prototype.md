@@ -33,6 +33,7 @@
 3. **Page refresh mid-session in Test mode.** Expected: setup shows "Resume P03?"; resuming restores app, story and log and re-runs the current chapter's `enter` so a pending reminder re-arms. Test in Task 16.
 4. **Short-answer quiz with odd input** ("  BINS ", "garbge", empty string). Expected: trimmed/lowercased match passes, one-letter typo on a ≥5-char keyword passes, empty input is ignored (no attempt recorded). Test in Task 14.
 5. **Facilitator presses Skip during chapter 2 while A1 and T2 overlap.** Expected: Skip acts on the most recently started active task only, and that task's outcome is `skipped` while the other keeps running. Test in Task 13.
+6. **Out-of-order actions** (spec §6.4): logging the vacuum before chapter 3 is over, swapping the trash, or adding the plants / logging the trash in chapter 1. Expected: each is locked (wiggle, Queen bubble, `locked.tapped`), nothing in the app changes, and no later item gets crossed early. Every chapter starts on Home. Test in Task 11a; the `hive-trend` answer key follows hive health (Task 14).
 
 ---
 
@@ -505,6 +506,41 @@ export const sound: { enabled: boolean; setEnabled(v: boolean): void; scribble()
 
 ---
 
+### Task 11a: Chapter locks and back-to-Home (spec §6.4)
+
+Added after Tasks 1–11 were built, from an audit of out-of-order play. It changes code from Tasks 4, 7 and 9.
+
+**Files:**
+- Create: `src/app/locks.ts`
+- Modify: `src/app/store.ts`, `src/app/track.tsx`, `src/story/types.ts`, `src/story/chapters.ts`, `src/story/engine.ts`
+- Test: `tests/app/locks.test.tsx`, `tests/story/locks.test.ts`
+
+**Interfaces:**
+```ts
+// src/app/locks.ts
+export function matchesLock(pattern: string, id: string): boolean; // split both on '.', same segment count, '*' matches any one segment
+export function isLockedTarget(locks: string[], id: string): boolean;
+// src/app/store.ts (additions)
+locks: string[];                 // [] at seed; reset() clears it
+setLocks(patterns: string[]): void; // no event
+goHome(): void;                  // tab 'home', stack [home], sheet closed; emits nothing
+// src/story/types.ts
+Chapter.locks?: string[];
+```
+Rules:
+- `Tappable` treats an id as locked when its `locked` prop is set **or** `isLockedTarget(useApp.locks, id)`. Locked taps behave exactly as today (`ui.tap`, then `tapLocked` → `locked.tapped`, wiggle, bubble, `onTap` not called). `aria-disabled` follows the combined value.
+- `chapters.ts` locks, copied from spec §6.4: ch1 `['*.add', '*.chore.*.check', 'chore.*.log', 'chore.*.swap']`; ch2 `['*.chore.vacuum.check', 'chore.vacuum.log', 'chore.*.swap']`; ch3 `['*.chore.vacuum.check', 'chore.vacuum.log']`; ch4 none.
+- Engine `startChapter`: `setLocks(ch.locks ?? [])` and `goHome()` first, then the existing steps (clock, `enter`, `satisfied` check, `story.chapterStarted`). Phase `ending`: `setLocks([])`. Cover (after `init` and `restart`): `setLocks(chapters[0]?.locks ?? [])`. Banners are left alone.
+- The app still knows nothing about chapters: `app/` sees only a list of patterns.
+
+- [ ] **Step 1: Write failing tests** — `matchesLock('*.chore.*.check','home.chore.trash.check')` true, `('*.add','add.save')` false, `('chore.*.log','chore.trash.log.x')` false. Rendered `HiveholdApp` with the story in present mode: on the cover and in ch1, clicking `home.chore.trash.check` emits `locked.tapped` and trash stays undone, `home.add` opens no sheet; `jumpTo(1)`: `home.chore.vacuum.check` locked and vacuum undone, `home.chore.trash.check` logs the trash, `chore.trash.swap` and `chore.vacuum.swap` locked; `jumpTo(2)`: `chore.vacuum.swap` opens the swap sheet, `chore.vacuum.log` locked; `jumpTo(3)`: nothing locked. Back-to-Home: on the Hive tab with a chore detail pushed and the add sheet open, `jumpTo(3)` leaves tab `home`, one-screen stack, no sheet, and emits no `tab.selected` / `screen.opened` before `story.chapterStarted`; then clicking `tab.hive` crosses `c4-catchup` (whatever its id is). Ending: `locks` is `[]`.
+- [ ] **Step 2: Run** `npx vitest run tests/app/locks.test.tsx tests/story/locks.test.ts` — Expected: FAIL.
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `npm test && npm run lint` — Expected: all pass (existing tests that log or swap in a chapter where it's now locked must be updated to do it in the right chapter, not weakened), lint clean.
+- [ ] **Step 5: Commit** — `feat(hivehold): chapter locks for out-of-order actions`
+
+---
+
 ### Task 12: Study task definitions (routes)
 
 **Files:**
@@ -590,7 +626,8 @@ Rules (§8.1 + the overlap rule):
 - Produces:
 ```ts
 export type Quiz = { id: string; taskId: TaskId; question: string } &
-  ({ kind: 'mc'; options: string[]; correct: string } | { kind: 'short'; keywords: string[]; correctLabel: string });
+  ({ kind: 'mc'; options: string[]; correct: string | (() => string) } | { kind: 'short'; keywords: string[]; correctLabel: string });
+// a function `correct` is resolved each time an answer is checked
 export const QUIZZES: Record<string, Quiz>;
 export function checkAnswer(q: Quiz, answer: string): boolean | null; // null = empty → not an attempt
 export function levenshtein(a: string, b: string): number;
@@ -604,14 +641,14 @@ Quiz content (§6.2; question = the notepad line):
 - `vacuum-who` mc: "Maya", "Jordan" ✓, "Sam", "nobody yet"
 - `still-late` mc: "Sam · bathroom" ✓, "Jordan · vacuum", "Maya · trash", "nothing late"
 - `longest-streak` mc: "Maya" ✓, "Jordan", "Sam", "Priya"
-- `hive-trend` mc: "better" ✓, "same", "worse"
+- `hive-trend` mc: "better" ✓, "same", "worse" — `correct` is a function of `useApp.getState().health` against `HEALTH_START` (68): above "better", equal "same", below "worse" (spec §6.2 ch4)
 
 `checkAnswer` short: trim + lowercase; true if any word of the answer equals a keyword, or is within Levenshtein 1 of a keyword of length ≥ 5. Empty after trim → `null`.
 
 - `TestItem: ItemRenderer` — action items render `NoteLine`; quiz items render `NoteLine` with a small pencil "?" marker and, when it's the first open unblocked quiz on the page, a `StickyQuiz`.
 - `StickyQuiz({ quiz, onAttempt(answer, correct), onCorrect })` — yellow sticky slaps on (slight rotation, shadow); MC via Radix `RadioGroup` styled as handwriting, short via one-line input; button "that's it". Correct → peel-off animation, then `onCorrect` (caller does `useStory.cross(itemId)`). Wrong → gentle shake, red-pencil margin note with the next `RETRY_LINES` line (Gochi Hand), picked MC option lightly struck through and disabled. No hints. The phone stays usable while a sticky is open.
 
-- [ ] **Step 1: Write failing tests** — `checkAnswer(reminder,'  BINS ')` true; `'garbge'` true; `'the dog'` false; `''` null; `levenshtein('kitten','sitting')` 3; mc exact match only. Sticky: wrong option → `onAttempt('Maya · trash', false)`, margin note shows a `RETRY_LINES` entry, option disabled, text contains no "wrong"; then correct → `onCorrect` called once.
+- [ ] **Step 1: Write failing tests** — `checkAnswer(reminder,'  BINS ')` true; `'garbge'` true; `'the dog'` false; `''` null; `levenshtein('kitten','sitting')` 3; mc exact match only; `hive-trend` accepts "better" at health 74 and "same" (not "better") at 68. Sticky: wrong option → `onAttempt('Maya · trash', false)`, margin note shows a `RETRY_LINES` entry, option disabled, text contains no "wrong"; then correct → `onCorrect` called once.
 - [ ] **Step 2: Run** `npx vitest run tests/test/checkAnswer.test.ts tests/test/sticky.test.tsx` — Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** — Expected: pass.
@@ -703,5 +740,5 @@ export function downloadText(name: string, text: string, mime: string): void; //
 
 ## Self-review notes
 
-- Spec coverage: §3 → Tasks 1, 2, 9, 16; §4 → Task 1; §5 → Tasks 6–8, 10; §6 → Tasks 3, 5, 7–9; §7 → Tasks 14, 16; §8 → Tasks 12, 13, 15; §9 → Task 11; §10 → Tasks 6, 10; §11 → Task 10; §12 → Tasks 2–17, 17.
+- Spec coverage: §3 → Tasks 1, 2, 9, 11a, 16; §6.4 → Task 11a; §4 → Task 1; §5 → Tasks 6–8, 10; §6 → Tasks 3, 5, 7–9; §7 → Tasks 14, 16; §8 → Tasks 12, 13, 15; §9 → Task 11; §10 → Tasks 6, 10; §11 → Task 10; §12 → Tasks 2–17, 17.
 - Plan deviations from the spec, all minor: the bus is a hand-written `Set` instead of `mitt` (one channel, no gain); sounds are synthesized instead of bundled files (offline, no licensing); Present-mode nudges trigger on locked/dead taps because route data lives in `test/`.
