@@ -99,6 +99,39 @@ describe('createTracker', () => {
     expect(summary(tr, 'A1').outcome).toBe('completed')
   })
 
+  describe('when the trash is logged before the banner and A1 is done', () => {
+    const setUp = () => {
+      const tr = createTracker()
+      tr.handle(started('ch2'), 0, 'home')
+      tr.handle({ type: 'chore.logged', choreId: 'trash', source: 'home', onTime: true }, 2000, 'home')
+      tr.handle(crossed('c2-bins', 'T2'), 2100, 'home')
+      tr.handle(crossed('c2-plants', 'A1'), 4000, 'home')
+      return tr
+    }
+
+    it('lets the facilitator skip the unstarted T2', () => {
+      const tr = setUp()
+      expect(tr.currentTask()).toBe('T2')
+      expect(tr.markSkipped()).toBe('T2')
+      tr.handle(crossed('c2-reminder', 'T2', 'skipped'), 5000, 'home')
+      tr.handle(ended('ch2'), 5100, 'home')
+      const t2 = summary(tr, 'T2')
+      expect(t2).toMatchObject({ startedAtMs: 2000, timeMs: 0, outcome: 'skipped' })
+      expect(t2.extras).toEqual({ timeToFirstReactMs: null, logSource: 'home', bannerShownCount: 0, snoozed: false })
+      expect(summary(tr, 'A1').outcome).toBe('completed')
+    })
+
+    it('lets the facilitator assist the unstarted T2', () => {
+      const tr = setUp()
+      tr.markAssisted(4500)
+      tr.handle(crossed('c2-reminder', 'T2'), 5000, 'home')
+      tr.handle(ended('ch2'), 5100, 'home')
+      expect(summary(tr, 'T2')).toMatchObject({ timeMs: 0, outcome: 'assisted' })
+      expect(summary(tr, 'A1').outcome).toBe('completed')
+      expect(tr.currentTask()).toBeNull()
+    })
+  })
+
   it('marks the current task assisted', () => {
     const tr = createTracker()
     tr.handle(started('ch1'), 0, 'home')

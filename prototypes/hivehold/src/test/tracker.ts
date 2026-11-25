@@ -103,7 +103,18 @@ export function createTracker() {
   const active = (): TaskId[] =>
     TASK_ORDER.filter(isActive).sort((a, b) => s.tasks[b].startedAtMs! - s.tasks[a].startedAtMs!)
 
-  const currentTask = (): TaskId | null => active()[0] ?? null
+  // The most recently started active task. With none active, fall back to the first task
+  // of this chapter that hasn't ended and still has open items, so the facilitator can
+  // still skip or assist T2 when the trash was logged before its banner ever showed.
+  const currentTask = (): TaskId | null =>
+    active()[0] ??
+    TASK_ORDER.find(
+      (id) =>
+        TASKS[id].chapterId === s.chapter &&
+        s.tasks[id].endedAtMs === null &&
+        ITEMS_BY_TASK[id].some((i) => !s.tasks[id].crossed.includes(i)),
+    ) ??
+    null
 
   const start = (id: TaskId, t: number) => {
     if (s.tasks[id].startedAtMs === null) s.tasks[id].startedAtMs = t
