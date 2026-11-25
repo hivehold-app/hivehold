@@ -18,7 +18,8 @@ const PAD = roundedHexPath(22, 22, 21, 0.25)
 export function TabBar() {
   const active = useApp((s) => s.tab)
   return (
-    <nav className="flex shrink-0 items-start justify-around border-t-2 border-ink bg-white px-2 pb-[30px] pt-2">
+    // Floats over the screen content, above the home indicator; HiveholdApp pads the scroll area to clear it.
+    <nav className="absolute bottom-[26px] left-3 right-3 z-30 flex items-start justify-around rounded-[30px] border-2 border-ink bg-white px-1 py-2 shadow-[0_3px_0_var(--color-ink),0_10px_24px_rgba(31,26,20,0.18)]">
       {TABS.map(({ id, label, icon: TabIcon }) => {
         const on = id === active
         return (

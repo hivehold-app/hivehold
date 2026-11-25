@@ -73,8 +73,8 @@ export function HiveholdApp() {
   return (
     <MotionConfig reducedMotion="user">
       <DeadTapCatcher>
-        <div className="flex h-full flex-col">
-          <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div className="relative h-full">
+          <div className="relative h-full overflow-hidden">
             <AnimatePresence custom={nav}>
               <motion.div
                 key={key}
@@ -83,13 +83,19 @@ export function HiveholdApp() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                className="absolute inset-0 overflow-y-auto bg-paper"
+                className="absolute inset-0 overflow-y-auto bg-paper pb-[112px]"
                 style={{ zIndex: depth }}
               >
                 {renderScreen(top)}
               </motion.div>
             </AnimatePresence>
           </div>
+          {/* Paper fade behind the floating tab bar, so content scrolling under it dissolves instead of
+              peeking out around it. It stays put across screen transitions and lets taps through. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[120px] bg-linear-to-t from-paper from-25% to-transparent"
+          />
           <TabBar />
         </div>
         {/* Positioned against the phone screen: sheets cover the status bar and tab bar; banners
