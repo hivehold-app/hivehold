@@ -1,8 +1,8 @@
 // Three tiny effects synthesized with Web Audio, so nothing is downloaded and
-// nothing needs licensing. Off by default; every call is a silent no-op when
+// nothing needs licensing. On by default; every call is a silent no-op when
 // sound is off or the browser has no AudioContext.
 
-let enabled = false
+let enabled = true
 let ctx: AudioContext | null = null
 let noise: AudioBuffer | null = null
 

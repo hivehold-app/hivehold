@@ -70,7 +70,7 @@ prototypes/hivehold/
       Shell.tsx                      # desk layout with slots
       Desk.tsx, Notepad.tsx, NoteLine.tsx, Scribble.tsx, PageFlip.tsx, CoverPage.tsx, EndingPage.tsx, DoodleBee.tsx
       phone/PhoneFrame.tsx, phone/StatusBar.tsx, phone/useFitScale.ts
-      sound.ts                       # synthesized scribble / page / bzzz, muted by default
+      sound.ts                       # synthesized scribble / page / bzzz, on by default
     present/
       PresentApp.tsx, PresentControls.tsx, StuckHint.tsx, useIdleReset.ts, useNudge.ts
     test/
@@ -471,7 +471,7 @@ export const sound: { enabled: boolean; setEnabled(v: boolean): void; scribble()
 - **PageFlip**: `rotateX` curl from the top binding over `FLIP_MS`, next page underneath; reduced motion → crossfade; `sound.page()`.
 - **CoverPage**: "Hivehold", DoodleBee, "You're Maya. Four bees, one hive.", button "open the notebook" → `useStory.begin()`.
 - **EndingPage**: DoodleBee zips across the pad with a dotted trail, "bzzz!" (`sound.bzzz()`), big handwritten "the hive is happy :)", `hexConfetti()`, Queen `proud` in the app.
-- **sound.ts**: Web Audio synthesis (scribble = short band-passed noise bursts; page = noise sweep; bzzz = sawtooth ~180 Hz with 30 Hz vibrato, 700 ms). Default disabled; never throws if `AudioContext` is unavailable.
+- **sound.ts**: Web Audio synthesis (scribble = short band-passed noise bursts; page = noise sweep; bzzz = sawtooth ~180 Hz with 30 Hz vibrato, 700 ms). Default enabled; never throws if `AudioContext` is unavailable.
 - **Layout** (§10): ≥1100 px notepad left (~360 px), phone centred, empty right side; 800–1099 px narrower pad overlapping desk edge; <800 px phone only with a slim notepad drawer at the top.
 
 - [ ] **Step 1: Write failing tests** — Shell with story in present mode on cover shows "open the notebook"; clicking it shows "Wednesday, 8:15 am" and three lines; emitting the ch1 present-alt events crosses lines (`data-crossed="done"`); a custom `renderItem` is used when passed; `sound.bzzz()` does not throw in jsdom.

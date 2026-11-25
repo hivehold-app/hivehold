@@ -96,7 +96,7 @@ describe('session persistence (Review Focus 3)', () => {
     resume(loadSnapshot()!)
     expect(sound.enabled).toBe(true)
     expect(useSession.getState().notes.at(-1)).toMatchObject({ taskId: null, text: 'resumed after refresh (gap 42 s)' })
-    sound.setEnabled(false)
+    sound.setEnabled(true)
   })
 
   it('has nothing to resume before a session starts, or after it is cleared', () => {

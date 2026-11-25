@@ -21,7 +21,7 @@ beforeEach(() => {
 
 afterEach(() => {
   useStory.getState().restart()
-  sound.setEnabled(false)
+  sound.setEnabled(true)
 })
 
 describe('Shell', () => {
@@ -76,10 +76,11 @@ describe('Shell', () => {
 })
 
 describe('sound', () => {
-  it('is off by default and never throws without Web Audio', () => {
+  it('is on by default and never throws without Web Audio', () => {
+    expect(sound.enabled).toBe(true)
+    sound.setEnabled(false)
     expect(sound.enabled).toBe(false)
     sound.setEnabled(true)
-    expect(sound.enabled).toBe(true)
     expect(() => {
       sound.bzzz()
       sound.scribble()

@@ -16,7 +16,7 @@ export function Setup() {
   const [facilitator, setFacilitator] = useState('')
   const [noteTaker, setNoteTaker] = useState('')
   const [device, setDevice] = useState('Study laptop')
-  const [soundOn, setSoundOn] = useState(false)
+  const [soundOn, setSoundOn] = useState(true)
   const [touched, setTouched] = useState(false)
 
   const id = participantId.trim()

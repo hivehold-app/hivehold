@@ -21,7 +21,7 @@ beforeEach(() => {
 
 afterEach(() => {
   useStory.getState().restart()
-  sound.setEnabled(false)
+  sound.setEnabled(true)
   vi.useRealTimers()
 })
 
@@ -75,12 +75,12 @@ describe('PresentApp', () => {
     expect(screen.getByRole('button', { name: 'stuck?' })).toBeInTheDocument()
   })
 
-  it('toggles sound, off by default', () => {
+  it('toggles sound, on by default', () => {
     render(<PresentApp />)
-    fireEvent.click(screen.getByRole('button', { name: 'sound: off' }))
-    expect(sound.enabled).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'sound: on' }))
     expect(sound.enabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'sound: off' }))
+    expect(sound.enabled).toBe(true)
   })
 
   it('nudges the first open line on a locked tap, for about 1.2 s', () => {
