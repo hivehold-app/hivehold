@@ -1,0 +1,175 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { emit, subscribe } from '@/events/bus'
+import type { BusEvent } from '@/events/types'
+import { useApp } from '@/app/store'
+import { REMINDER } from '@/app/reminders'
+import { CHAPTERS } from '@/story/chapters'
+import { FLIP_DELAY_MS, FLIP_MS, resolveItems, useStory, visibleItems } from '@/story/engine'
+
+let events: BusEvent[] = []
+let unsubscribe: () => void
+
+const story = () => useStory.getState()
+const visibleIds = () => visibleItems(story()).map((i) => i.id)
+const openChore = (choreId: string) => emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId })
+const trashShown = () => events.filter((e) => e.type === 'notification.shown' && e.id === 'trash').length
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  useApp.getState().reset()
+  events = []
+  unsubscribe = subscribe((e) => events.push(e))
+})
+
+afterEach(() => {
+  story().restart()
+  unsubscribe()
+  vi.useRealTimers()
+})
+
+describe('resolveItems', () => {
+  it('turns ch1 quizzes into action items in present mode and keeps them in test mode', () => {
+    const present = resolveItems(CHAPTERS[0], 'present')
+    const test = resolveItems(CHAPTERS[0], 'test')
+    expect(present.map((i) => i.kind)).toEqual(['action', 'action', 'action'])
+    expect(test.map((i) => i.kind)).toEqual(['quiz', 'quiz', 'quiz'])
+    expect(present.map((i) => [i.id, i.text])).toEqual(test.map((i) => [i.id, i.text]))
+  })
+
+  it('drops quizzes without a present alternative', () => {
+    expect(resolveItems(CHAPTERS[2], 'present')).toHaveLength(2)
+    expect(resolveItems(CHAPTERS[2], 'test')).toHaveLength(3)
+  })
+})
+
+describe('story engine', () => {
+  it('starts on the cover and begin() opens chapter 1 at 8:15', () => {
+    story().init('present')
+    expect(story().phase).toBe('cover')
+    story().begin()
+    expect(story().phase).toBe('chapter')
+    expect(story().index).toBe(0)
+    expect(useApp.getState().clock).toEqual({ day: 'Wed', time: '8:15' })
+    expect(events).toContainEqual({ type: 'story.chapterStarted', chapterId: 'ch1' })
+  })
+
+  it('crosses c1-late in present mode when the bathroom chore is opened', () => {
+    story().init('present')
+    story().begin()
+    openChore('bathroom')
+    expect(story().crossed).toEqual({ 'c1-late': 'done' })
+    expect(events).toContainEqual({ type: 'story.itemCrossed', itemId: 'c1-late', taskId: 'T1', how: 'done' })
+  })
+
+  it('keeps the bins item hidden until the trash banner first shows', () => {
+    story().init('test')
+    story().jumpTo(1)
+    expect(visibleIds()).not.toContain('c2-bins')
+    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    expect(trashShown()).toBe(1)
+    expect(visibleIds()).toContain('c2-bins')
+    expect(story().crossed['c2-bins']).toBeUndefined()
+    expect(events).toContainEqual({ type: 'story.itemRevealed', itemId: 'c2-bins' })
+  })
+
+  it('reveals and crosses bins when trash is logged before any banner', () => {
+    story().init('test')
+    story().jumpTo(1)
+    useApp.getState().logChore('trash', 'home')
+    expect(story().revealed['c2-bins']).toBe(true)
+    expect(story().crossed['c2-bins']).toBe('done')
+    expect(visibleIds()).toContain('c2-bins')
+  })
+
+  it('ignores cross() on the reminder quiz until bins is crossed', () => {
+    story().init('test')
+    story().jumpTo(1)
+    story().cross('c2-reminder')
+    expect(story().crossed['c2-reminder']).toBeUndefined()
+    useApp.getState().logChore('trash', 'banner')
+    story().cross('c2-reminder')
+    expect(story().crossed['c2-reminder']).toBe('done')
+  })
+
+  it('skip crosses a hidden item, revealing it', () => {
+    story().init('test')
+    story().jumpTo(1)
+    story().cross('c2-bins', 'skipped')
+    expect(story().revealed['c2-bins']).toBe(true)
+    expect(story().crossed['c2-bins']).toBe('skipped')
+  })
+
+  it('advances to chapter 2 after the flip once every ch1 item is crossed', () => {
+    story().init('present')
+    story().begin()
+    openChore('bathroom')
+    openChore('trash')
+    emit({ type: 'ui.tap', target: 'home.meter', screen: 'home' })
+    expect(story().phase).toBe('chapter')
+    vi.advanceTimersByTime(FLIP_DELAY_MS)
+    expect(story().phase).toBe('flipping')
+    expect(story().index).toBe(0)
+    vi.advanceTimersByTime(FLIP_MS)
+    expect(events).toContainEqual({ type: 'story.chapterEnded', chapterId: 'ch1' })
+    expect(story().phase).toBe('chapter')
+    expect(story().index).toBe(1)
+    expect(useApp.getState().clock).toEqual({ day: 'Wed', time: '18:40' })
+    expect(story().crossed).toEqual({})
+  })
+
+  it('runs the chapter cleanup on jumpTo so the trash reminder stops', () => {
+    story().init('present')
+    story().jumpTo(1)
+    story().jumpTo(2)
+    vi.advanceTimersByTime(REMINDER.fallbackMs * 2)
+    expect(trashShown()).toBe(0)
+    expect(useApp.getState().clock).toEqual({ day: 'Wed', time: '21:05' })
+  })
+
+  it('moves to the ending after chapter 4 and emits story.ended', () => {
+    story().init('test')
+    story().jumpTo(3)
+    expect(useApp.getState().clock).toEqual({ day: 'Thu', time: '19:30' })
+    emit({ type: 'tab.selected', tab: 'hive' })
+    story().cross('c4-late')
+    story().cross('c4-streak')
+    story().cross('c4-trend')
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().phase).toBe('ending')
+    expect(events).toContainEqual({ type: 'story.chapterEnded', chapterId: 'ch4' })
+    expect(events).toContainEqual({ type: 'story.ended' })
+  })
+
+  it('restart() resets the app to health 68 and returns to the cover', () => {
+    story().init('present')
+    story().jumpTo(1)
+    useApp.getState().logChore('trash', 'home')
+    expect(useApp.getState().health).not.toBe(68)
+    story().restart()
+    expect(useApp.getState().health).toBe(68)
+    expect(story().phase).toBe('cover')
+    expect(story().crossed).toEqual({})
+  })
+
+  it('re-arms the chapter 2 reminder after restart', () => {
+    story().init('present')
+    story().jumpTo(1)
+    story().restart()
+    story().begin()
+    story().jumpTo(1)
+    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    expect(trashShown()).toBe(1)
+  })
+
+  it('cancels a pending flip on restart', () => {
+    story().init('present')
+    story().begin()
+    openChore('bathroom')
+    openChore('trash')
+    emit({ type: 'ui.tap', target: 'hive.meter', screen: 'hive' })
+    story().restart()
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().phase).toBe('cover')
+    expect(events).not.toContainEqual({ type: 'story.chapterEnded', chapterId: 'ch1' })
+  })
+})
