@@ -75,10 +75,10 @@ export function quietly(fn: () => void): void {
 }
 
 export const useSession = create<SessionState & SessionActions>()((set, get) => {
-  // Session-relative time; 0 before the clock starts.
+  // Session-relative time in whole ms; 0 before the clock starts.
   const now = (): number => {
     const { t0 } = get()
-    return t0 === null ? 0 : performance.now() - t0
+    return t0 === null ? 0 : Math.round(performance.now() - t0)
   }
 
   return {
@@ -124,7 +124,7 @@ export const useSession = create<SessionState & SessionActions>()((set, get) => 
     // alongside it (A1 with T2) keeps going. Item order lets the bins unblock
     // the reminder quiz after it.
     skip() {
-      const id = get().tracker.markSkipped()
+      const id = get().tracker.markSkipped(now())
       if (!id) return
       for (const item of useStory.getState().items) {
         if (item.taskId === id && !useStory.getState().crossed[item.id]) useStory.getState().cross(item.id, 'skipped')

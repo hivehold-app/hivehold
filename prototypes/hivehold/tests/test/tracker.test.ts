@@ -89,7 +89,7 @@ describe('createTracker', () => {
     const tr = createTracker()
     tr.handle(started('ch2'), 0, 'home')
     tr.handle(trashShown, 1000, 'home')
-    expect(tr.markSkipped()).toBe('T2')
+    expect(tr.markSkipped(1050)).toBe('T2')
     tr.handle(crossed('c2-bins', 'T2', 'skipped'), 1100, 'home')
     tr.handle(crossed('c2-reminder', 'T2', 'skipped'), 1100, 'home')
     expect(tr.currentTask()).toBe('A1')
@@ -112,7 +112,7 @@ describe('createTracker', () => {
     it('lets the facilitator skip the unstarted T2', () => {
       const tr = setUp()
       expect(tr.currentTask()).toBe('T2')
-      expect(tr.markSkipped()).toBe('T2')
+      expect(tr.markSkipped(4800)).toBe('T2')
       tr.handle(crossed('c2-reminder', 'T2', 'skipped'), 5000, 'home')
       tr.handle(ended('ch2'), 5100, 'home')
       const t2 = summary(tr, 'T2')
@@ -129,6 +129,34 @@ describe('createTracker', () => {
       expect(summary(tr, 'T2')).toMatchObject({ timeMs: 0, outcome: 'assisted' })
       expect(summary(tr, 'A1').outcome).toBe('completed')
       expect(tr.currentTask()).toBeNull()
+    })
+  })
+
+  describe('when A1 is done before the trash banner ever shows', () => {
+    const setUp = () => {
+      const tr = createTracker()
+      tr.handle(started('ch2'), 0, 'home')
+      tr.handle(crossed('c2-plants', 'A1'), 4000, 'home')
+      return tr
+    }
+
+    it('starts T2 when the facilitator skips it, so it ends skipped', () => {
+      const tr = setUp()
+      expect(tr.currentTask()).toBe('T2')
+      expect(tr.markSkipped(6000)).toBe('T2')
+      tr.handle(crossed('c2-bins', 'T2', 'skipped'), 6000, 'home')
+      tr.handle(crossed('c2-reminder', 'T2', 'skipped'), 6000, 'home')
+      expect(summary(tr, 'T2')).toMatchObject({ startedAtMs: 6000, endedAtMs: 6000, timeMs: 0, outcome: 'skipped' })
+    })
+
+    it('starts T2 when the facilitator marks it assisted', () => {
+      const tr = setUp()
+      tr.markAssisted(6000)
+      expect(summary(tr, 'T2').startedAtMs).toBe(6000)
+      tr.handle({ type: 'chore.logged', choreId: 'trash', source: 'home', onTime: true }, 9000, 'home')
+      tr.handle(crossed('c2-bins', 'T2'), 9000, 'home')
+      tr.handle(crossed('c2-reminder', 'T2'), 12000, 'home')
+      expect(summary(tr, 'T2')).toMatchObject({ startedAtMs: 6000, timeMs: 6000, outcome: 'assisted' })
     })
   })
 

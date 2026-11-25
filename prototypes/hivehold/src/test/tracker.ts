@@ -120,6 +120,14 @@ export function createTracker() {
     if (s.tasks[id].startedAtMs === null) s.tasks[id].startedAtMs = t
   }
 
+  // Skip or Assist on a task that never started (T2 before its banner) starts it then,
+  // so it ends skipped or assisted rather than incomplete. Trash logged before the
+  // banner is left alone: the chapter's end gives T2 its zero-length time.
+  const startUnstarted = (id: TaskId, t: number) => {
+    if (id === 'T2' && s.t2.loggedAtMs !== null) return
+    start(id, t)
+  }
+
   // On-path for one active task → that task; several → the most recent of those;
   // none → the most recent active task, off-path.
   const attribute = (e: BusEvent): { task: TaskId | null; onPath: boolean } => {
@@ -272,12 +280,16 @@ export function createTracker() {
     currentTask,
     markAssisted(t: number) {
       const id = currentTask()
-      if (id && s.tasks[id].assistedAtMs === null) s.tasks[id].assistedAtMs = t
+      if (!id) return
+      startUnstarted(id, t)
+      if (s.tasks[id].assistedAtMs === null) s.tasks[id].assistedAtMs = t
     },
     // Marks the current task skipped; the caller crosses its items as skipped.
-    markSkipped(): TaskId | null {
+    markSkipped(t: number): TaskId | null {
       const id = currentTask()
-      if (id) s.tasks[id].skipped = true
+      if (!id) return null
+      startUnstarted(id, t)
+      s.tasks[id].skipped = true
       return id
     },
     summaries,

@@ -123,6 +123,21 @@ export function StickyQuiz({
         />
       )}
 
+      {/* The red-pencil note gets its own row above the button, so the two never overlap. */}
+      {misses > 0 && !peeling && (
+        <motion.p
+          key={misses}
+          data-testid="retry-note"
+          aria-live="polite"
+          className="mt-2 rotate-[-2deg] font-pencil text-[20px] leading-[28px] text-redpencil"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          {RETRY_LINES[(misses - 1) % RETRY_LINES.length]}
+        </motion.p>
+      )}
+
       <div className="mt-2 flex justify-end">
         <button
           type="submit"
@@ -132,20 +147,6 @@ export function StickyQuiz({
           that's it
         </button>
       </div>
-
-      {misses > 0 && !peeling && (
-        <motion.p
-          key={misses}
-          data-testid="retry-note"
-          aria-live="polite"
-          className="absolute -bottom-9 left-2 rotate-[-2deg] font-pencil text-[20px] leading-[28px] text-redpencil"
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          {RETRY_LINES[(misses - 1) % RETRY_LINES.length]}
-        </motion.p>
-      )}
     </motion.form>
   )
 }

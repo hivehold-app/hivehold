@@ -1,6 +1,7 @@
 import { emit } from '@/events/bus'
 import { useApp, type AppState } from '@/app/store'
 import { chapterAt, useStory, type StoryState } from '@/story/engine'
+import { sound } from '@/shell/sound'
 import { createTracker } from './tracker'
 import { quietly, useSession, type SessionState } from './session'
 
@@ -16,6 +17,7 @@ type StoryData = Pick<StoryState, 'phase' | 'index' | 'crossed' | 'revealed'>
 
 export type Snapshot = {
   version: 1
+  savedAtEpoch: number
   session: SessionData
   app: Partial<AppState>
   story: StoryData
@@ -46,6 +48,7 @@ export function saveSnapshot(): void {
   const { phase, index, crossed, revealed } = useStory.getState()
   const snap: Snapshot = {
     version: 1,
+    savedAtEpoch: Date.now(),
     session: {
       meta: s.meta,
       phase: s.phase,
@@ -102,11 +105,16 @@ export function resume(snap: Snapshot): void {
     const tracker = createTracker()
     tracker.restore(snap.tracker)
     const { startedAtEpoch } = snap.session
-    useSession.setState({
-      ...snap.session,
-      tracker,
-      t0: startedAtEpoch === null ? null : performance.now() - (Date.now() - startedAtEpoch),
-    })
+    const t0 = startedAtEpoch === null ? null : performance.now() - (Date.now() - startedAtEpoch)
+    // An untasked note explains the jump in event times in the export.
+    const gapS = Math.max(0, Math.round((Date.now() - snap.savedAtEpoch) / 1000))
+    const note = {
+      atMs: t0 === null ? 0 : Math.round(performance.now() - t0),
+      taskId: null,
+      text: `resumed after refresh (gap ${gapS} s)`,
+    }
+    useSession.setState({ ...snap.session, notes: [...snap.session.notes, note], tracker, t0 })
+    if (snap.session.meta) sound.setEnabled(snap.session.meta.soundOn)
 
     useApp.getState().reset()
     useApp.setState({ ...snap.app, lockedBubble: null })

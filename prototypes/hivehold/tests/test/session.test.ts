@@ -57,6 +57,23 @@ describe('useSession', () => {
     expect(useSession.getState().events.at(-1)).not.toHaveProperty('participantId')
   })
 
+  it('records whole milliseconds, so summaries and the export hold integers', () => {
+    clock = 10_000.3
+    useSession.getState().start(META)
+    useStory.getState().begin()
+    clock = 12_345.6789
+    useSession.getState().attempt('late-whose', 'Sam · bathroom', true)
+    useSession.getState().addNote('fine')
+    for (const id of ['c1-late', 'c1-today', 'c1-overall']) useStory.getState().cross(id)
+    const s = useSession.getState()
+    expect(s.events.every((e) => Number.isInteger(e.t))).toBe(true)
+    expect(s.attempts[0].atMs).toBe(2345)
+    expect(s.notes[0].atMs).toBe(2345)
+    const t1 = s.tracker.summaries()[0]
+    expect(t1.timeMs).toBe(2345)
+    expect(Number.isInteger(t1.timeMs)).toBe(true)
+  })
+
   it('records quiz attempts and notes at session time on the current task', () => {
     useSession.getState().start(META)
     useStory.getState().begin()

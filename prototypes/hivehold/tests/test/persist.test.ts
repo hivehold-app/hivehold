@@ -11,6 +11,7 @@ import {
   markExported,
   resume,
 } from '@/test/persist'
+import { sound } from '@/shell/sound'
 import { useSession } from '@/test/session'
 
 const META = { participantId: 'P03', facilitator: 'Ana', noteTaker: 'Ben', device: 'Study laptop', soundOn: false }
@@ -84,6 +85,18 @@ describe('session persistence (Review Focus 3)', () => {
     resume(loadSnapshot()!)
     expect(useStory.getState().crossed).toEqual({ 'c1-late': 'done' })
     expect(useStory.getState().phase).toBe('chapter')
+  })
+
+  it('restores sound and notes the refresh gap as an untasked note', () => {
+    useSession.getState().start({ ...META, soundOn: true })
+    useStory.getState().begin()
+    reload()
+    sound.setEnabled(false)
+    vi.advanceTimersByTime(42_000)
+    resume(loadSnapshot()!)
+    expect(sound.enabled).toBe(true)
+    expect(useSession.getState().notes.at(-1)).toMatchObject({ taskId: null, text: 'resumed after refresh (gap 42 s)' })
+    sound.setEnabled(false)
   })
 
   it('has nothing to resume before a session starts, or after it is cleared', () => {
