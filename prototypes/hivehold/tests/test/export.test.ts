@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { HEALTH_START } from '@/app/rules'
+import { useApp } from '@/app/store'
 import { CSV_COLUMNS, buildExport, fileName, toCsv, type Note, type QuizAttempt } from '@/test/export'
 import { TASKS, TASK_ORDER } from '@/test/tasks'
 import type { TaskSummary } from '@/test/tracker'
+
+const t2Extras = { timeToFirstReactMs: null, logSource: 'home' as const, bannerShownCount: 0, snoozed: false }
 
 const summaryFor = (id: (typeof TASK_ORDER)[number], i: number): TaskSummary => ({
   id,
@@ -18,6 +22,7 @@ const summaryFor = (id: (typeof TASK_ORDER)[number], i: number): TaskSummary => 
   lockedTaps: 0,
   offPathScreens: id === 'T2' ? ['calendar', 'hive'] : [],
   outcome: 'completed',
+  ...(id === 'T2' ? { extras: t2Extras } : {}),
 })
 
 const attempts: QuizAttempt[] = [
@@ -28,20 +33,48 @@ const attempts: QuizAttempt[] = [
 
 const notes: Note[] = [{ atMs: 2100, taskId: 'T2', text: 'hesitated, then said "oh, the bins", fine' }]
 
-const build = () =>
+const build = (over: { attempts?: QuizAttempt[]; notes?: Note[]; facilitatorNotes?: string } = {}) =>
   buildExport({
     meta: { participantId: 'P03', facilitator: 'Ana', noteTaker: 'Ben', device: 'MacBook Air', soundOn: false },
     startedAtEpoch: Date.UTC(2026, 10, 25, 22, 30),
     endedAtEpoch: Date.UTC(2026, 10, 25, 22, 50),
     summaries: TASK_ORDER.map(summaryFor),
-    attempts,
-    notes,
+    attempts: over.attempts ?? attempts,
+    notes: over.notes ?? notes,
     survey: { findEase: 2, logEase: 1, swapEase: null, oneWord: 'cute' },
-    facilitatorNotes: 'smooth run',
+    facilitatorNotes: over.facilitatorNotes ?? 'smooth run',
     events: [],
   })
 
 describe('export', () => {
+  afterEach(() => useApp.setState({ health: HEALTH_START }))
+
+  it('keeps T2 extras in the JSON', () => {
+    expect(build().tasks[2].extras).toEqual(t2Extras)
+  })
+
+  it('appends untasked notes to the facilitator notes as timed lines', () => {
+    const untasked: Note[] = [
+      { atMs: 65_000, taskId: null, text: 'asked about the bear' },
+      { atMs: 3_725_000, taskId: null, text: 'phone slipped' },
+      ...notes,
+    ]
+    expect(build({ notes: untasked }).facilitatorNotes).toBe('smooth run\n[01:05] asked about the bear\n[62:05] phone slipped')
+    expect(build({ notes: untasked, facilitatorNotes: '' }).facilitatorNotes).toBe(
+      '[01:05] asked about the bear\n[62:05] phone slipped',
+    )
+    expect(build().facilitatorNotes).toBe('smooth run')
+  })
+
+  it("keeps the tester's correct answer as the key when the live key has moved", () => {
+    useApp.setState({ health: HEALTH_START + 10 })
+    const answered = [{ quizId: 'hive-trend', answer: 'better', correct: true, atMs: 900 }]
+    useApp.setState({ health: HEALTH_START })
+    const f = build({ attempts: answered })
+    expect(f.quizzes.find((q) => q.id === 'hive-trend')!.correctAnswer).toBe('better')
+    expect(build({ attempts: [] }).quizzes.find((q) => q.id === 'hive-trend')!.correctAnswer).toBe('same')
+  })
+
   it('writes the CSV header and one row per task in order', () => {
     const lines = toCsv(build()).trimEnd().split('\r\n')
     expect(lines[0]).toBe(CSV_COLUMNS.join(','))

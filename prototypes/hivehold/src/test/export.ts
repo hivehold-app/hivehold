@@ -30,9 +30,15 @@ export type ExportFile = {
 
 const iso = (epoch: number) => new Date(epoch).toISOString()
 
+// mm:ss from session-relative ms; minutes run past 59.
+const clock = (ms: number) => {
+  const sec = Math.floor(ms / 1000)
+  return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`
+}
+
 export function buildExport(input: {
   meta: SessionMeta
-  startedAtEpoch: number
+  startedAtEpoch: number // wall-clock epoch at t0, the moment event times are measured from
   endedAtEpoch: number
   summaries: TaskSummary[]
   attempts: QuizAttempt[]
@@ -43,14 +49,18 @@ export function buildExport(input: {
 }): ExportFile {
   const { meta, startedAtEpoch, endedAtEpoch, attempts } = input
 
-  const quizzes = Object.values(QUIZZES).map((q) => ({
-    id: q.id,
-    taskId: q.taskId,
-    question: q.question,
-    // A function key (hive-trend) follows the app state at export time.
-    correctAnswer: q.kind === 'short' ? q.correctLabel : typeof q.correct === 'function' ? q.correct() : q.correct,
-    attempts: attempts.filter((a) => a.quizId === q.id),
-  }))
+  const quizzes = Object.values(QUIZZES).map((q) => {
+    const own = attempts.filter((a) => a.quizId === q.id)
+    // The answer the tester got right, when they did: hive-trend's key can move later in ch4.
+    // Otherwise the key as it stands at export time.
+    const answered = own.filter((a) => a.correct).at(-1)?.answer
+    const key = q.kind === 'short' ? q.correctLabel : typeof q.correct === 'function' ? q.correct() : q.correct
+    return { id: q.id, taskId: q.taskId, question: q.question, correctAnswer: answered ?? key, attempts: own }
+  })
+
+  // Notes taken with no task running go into the free-text notes, one line each.
+  const untasked = input.notes.filter((n) => n.taskId === null).map((n) => `[${clock(n.atMs)}] ${n.text}`)
+  const facilitatorNotes = [input.facilitatorNotes, ...untasked].filter((l) => l !== '').join('\n')
 
   const tasks = TASK_ORDER.flatMap((id) => {
     const summary = input.summaries.find((s) => s.id === id)
@@ -78,7 +88,7 @@ export function buildExport(input: {
     tasks,
     quizzes,
     survey: input.survey,
-    facilitatorNotes: input.facilitatorNotes,
+    facilitatorNotes,
     events: input.events,
   }
 }
