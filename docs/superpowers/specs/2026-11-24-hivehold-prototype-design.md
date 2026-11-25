@@ -355,10 +355,10 @@ Hidden; toggled by **Ctrl+Shift+H** (also Esc to close). A small dark pill docke
 
 ### 7.4 Survey (tester, ~1 minute)
 
-On a fresh notepad page, Caveat headings, large tap targets. Scales and wording match interview Q1, Q5 and Q6 (1 = very easy … 5 = very hard), shown as five hex buttons; the interview then skips asking for these numbers and goes straight to "why":
-1. How easy or hard was it to tell what you could do in the app? (findEase)
-2. How hard was it to log the chore as done? (logEase)
-3. How hard was it to swap the chore with Jordan? (swapEase)
+On a fresh notepad page, Caveat headings, large tap targets. Scales and wording match interview Q1, Q5 and Q6 (1 = very hard … 5 = very easy), shown as five hex buttons; the interview then skips asking for these numbers and goes straight to "why":
+1. How easy was it to tell what you could do in the app? (findEase)
+2. How easy was it to log the chore as done? (logEase)
+3. How easy was it to swap the chore with Jordan? (swapEase)
 4. One word for Hivehold (optional, short text) (oneWord)
 "Done" → thank-you.
 

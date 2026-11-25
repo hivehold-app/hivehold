@@ -29,9 +29,9 @@ type RatingKey = 'findEase' | 'logEase' | 'swapEase'
 
 // Interview Q1, Q5 and Q6 (spec §7.4), so the interview can go straight to "why".
 const QUESTIONS: { key: RatingKey; text: string }[] = [
-  { key: 'findEase', text: 'How easy or hard was it to tell what you could do in the app?' },
-  { key: 'logEase', text: 'How hard was it to log the chore as done?' },
-  { key: 'swapEase', text: 'How hard was it to swap the chore with Jordan?' },
+  { key: 'findEase', text: 'How easy was it to tell what you could do in the app?' },
+  { key: 'logEase', text: 'How easy was it to log the chore as done?' },
+  { key: 'swapEase', text: 'How easy was it to swap the chore with Jordan?' },
 ]
 
 const HEX = 'M24 2 L44 13.5 L44 36.5 L24 48 L4 36.5 L4 13.5 Z'
@@ -44,9 +44,9 @@ function HexButton({ value, picked, onPick, label }: { value: number; picked: bo
       aria-checked={picked}
       aria-label={label}
       onClick={onPick}
-      className="relative h-[52px] w-[50px] shrink-0 focus-visible:outline-2 focus-visible:outline-amber"
+      className="relative flex h-[52px] w-[50px] shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-amber"
     >
-      <svg aria-hidden viewBox="0 0 48 50" className="absolute inset-0 h-full w-full">
+      <svg aria-hidden viewBox="0 0 48 50" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <path
           d={HEX}
           className={picked ? 'fill-honey stroke-ink' : 'fill-paper stroke-graphite/70'}
@@ -70,13 +70,13 @@ function Scale({ question, value, onChange }: { question: string; value: Rating;
             value={n}
             picked={value === n}
             onPick={() => onChange(n as Rating)}
-            label={`${n}${n === 1 ? ' (very easy)' : n === 5 ? ' (very hard)' : ''}`}
+            label={`${n}${n === 1 ? ' (very hard)' : n === 5 ? ' (very easy)' : ''}`}
           />
         ))}
       </div>
       <div className="mt-1 flex w-[282px] justify-between font-ui text-[13px] text-graphite">
-        <span>very easy</span>
         <span>very hard</span>
+        <span>very easy</span>
       </div>
     </fieldset>
   )

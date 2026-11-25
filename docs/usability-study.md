@@ -23,7 +23,7 @@ Measures:
 | | Observation (think-aloud) | Semi-structured interview |
 |---|---|---|
 | RQ1 Visibility | Count taps and time per action; time pauses; count wrong turns that need backtracking. | Ask how many attempts tasks took and compare with what we saw; ask how easy and intuitive the interface felt. |
-| RQ2 Reminders | Time how quickly users acknowledge a reminder (verbally or by tapping); note whether they act on it or dismiss it; watch how easily they log the chore. | Debrief to catch what we missed and pinpoint when they got lost; ask them to rate how hard logging was. |
+| RQ2 Reminders | Time how quickly users acknowledge a reminder (verbally or by tapping); note whether they act on it or dismiss it; watch how easily they log the chore. | Debrief to catch what we missed and pinpoint when they got lost; ask them to rate how easy logging was. |
 | RQ3 Flexibility | Ask the user, with no guidance, to request a swap with another user while thinking aloud; note where they struggle. | Ask what would make swapping easier and what felt unintuitive. |
 
 We chose an interview over a questionnaire because the research questions focus on specific moments in each session, and open-ended follow-ups reveal what participants were thinking at those moments.
@@ -59,16 +59,16 @@ Sessions are held somewhere quiet on the UBC campus (for example X360 or a libra
 ## Interview questions
 
 **Visibility (RQ1)**
-1. How easy or hard was it to tell what you could do in the app? (1 = very easy, 5 = very hard) Why?
+1. How easy was it to tell what you could do in the app? (1 = very hard, 5 = very easy) Why?
 2. Were there moments you felt lost or unsure where to go? Walk me through them. *(Follow-up on a pause the note-taker recorded: "What were you looking for there?")*
 3. How clear was it which chores were still outstanding? What did the **hive health meter** tell you?
 
 **Timely reminders (RQ2)**
 4. When the **trash reminder** appeared, what did you think you were supposed to do?
-5. How hard was it to log the chore as done? (1–5) Would reminders like this help you in real life, or would you ignore them?
+5. How easy was it to log the chore as done? (1–5) Would reminders like this help you in real life, or would you ignore them?
 
 **Flexibility (RQ3)**
-6. How hard was it to **swap the chore with Jordan**? (1–5) What would have made it easier?
+6. How easy was it to **swap the chore with Jordan**? (1–5) What would have made it easier?
 7. After swapping, what did you expect to happen next? Did the app confirm it worked?
 
 **Closing**
