@@ -73,9 +73,16 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
     revealed: {},
   })
 
+  // The cover uses chapter 1's locks.
+  const lockCover = (): void => useApp.getState().setLocks(chapters[0]?.locks ?? [])
+
   const startChapter = (index: number): void => {
     const ch = chapters[index]
-    useApp.getState().setClock(ch.clock)
+    // Every chapter starts from the same screen with its own locks (spec §6.4).
+    const { setLocks, goHome, setClock } = useApp.getState()
+    setLocks(ch.locks ?? [])
+    goHome()
+    setClock(ch.clock)
     set({ phase: 'chapter', index, items: resolveItems(ch, get().mode), crossed: {}, revealed: {} })
     cleanup = ch.enter?.() ?? null
     emit({ type: 'story.chapterStarted', chapterId: ch.id })
@@ -115,6 +122,7 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
         if (get().index + 1 < chapters.length) {
           startChapter(get().index + 1)
         } else {
+          useApp.getState().setLocks([])
           set({ phase: 'ending' })
           emit({ type: 'story.ended' })
         }
@@ -145,6 +153,7 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
       stopChapter()
       chapters = list
       set(coverState(mode))
+      lockCover()
       unsubscribe = subscribe(handle)
     },
 
@@ -168,6 +177,7 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
       stopChapter()
       useApp.getState().reset()
       set(coverState(get().mode))
+      lockCover()
     },
 
     jumpTo(index) {

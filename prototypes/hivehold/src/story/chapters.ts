@@ -17,6 +17,8 @@ export const CHAPTERS: Chapter[] = [
     title: 'Wednesday, 8:15 am',
     situation: 'First coffee. Get a feel for the hive.',
     clock: { day: 'Wed', time: '8:15' },
+    // Read-only: anything here would cross a later chapter's item early.
+    locks: ['*.add', '*.chore.*.check', 'chore.*.log', 'chore.*.swap'],
     items: [
       {
         kind: 'quiz',
@@ -54,6 +56,8 @@ export const CHAPTERS: Chapter[] = [
     situation: "Priya texted — the plants are thirsty and she's still away.",
     clock: { day: 'Wed', time: '18:40' },
     enter: () => startTrashReminder(),
+    // Logging the vacuum hides its swap; swapping the trash loses the bins; the vacuum swap is ch3's.
+    locks: ['*.chore.vacuum.check', 'chore.vacuum.log', 'chore.*.swap'],
     items: [
       {
         kind: 'action',
@@ -90,6 +94,8 @@ export const CHAPTERS: Chapter[] = [
     title: 'Wednesday, 9:05 pm',
     situation: "Exams Thursday and Friday. You won't have time to vacuum.",
     clock: { day: 'Wed', time: '21:05' },
+    // Logging the vacuum instead of swapping it would make this page impossible.
+    locks: ['*.chore.vacuum.check', 'chore.vacuum.log'],
     items: [
       {
         kind: 'action',

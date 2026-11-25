@@ -37,5 +37,6 @@ export type Chapter = {
   situation: string
   clock: Clock
   enter?: () => (() => void) | void // returns its cleanup, run when the chapter ends
+  locks?: string[] // tap-id patterns locked while this chapter is open (spec §6.4)
   items: Item[]
 }

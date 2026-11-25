@@ -1,6 +1,7 @@
 import { useCallback, type PointerEvent, type ReactNode } from 'react'
 import { motion, useAnimationControls } from 'motion/react'
 import { emit } from '@/events/bus'
+import { isLockedTarget } from './locks'
 import { currentScreen, useApp } from './store'
 
 // Reads the screen at tap time, so a tap is attributed to where it happened.
@@ -14,7 +15,7 @@ const WIGGLE = { x: [0, -5, 5, -3, 3, 0], transition: { duration: 0.35 } }
 
 export function Tappable({
   id,
-  locked = false,
+  locked: lockedProp = false,
   onTap,
   className,
   children,
@@ -29,10 +30,12 @@ export function Tappable({
 }) {
   const track = useTrack()
   const controls = useAnimationControls()
+  const lockedByPattern = useApp((s) => isLockedTarget(s.locks, id))
+  const isLocked = lockedProp || lockedByPattern
 
   const handleClick = () => {
     track(id)
-    if (locked) {
+    if (isLocked) {
       useApp.getState().tapLocked(id)
       void controls.start(WIGGLE)
       return
@@ -42,7 +45,7 @@ export function Tappable({
 
   if (as === 'div') {
     return (
-      <motion.div data-tap={id} aria-disabled={locked || undefined} className={className} animate={controls} onClick={handleClick}>
+      <motion.div data-tap={id} aria-disabled={isLocked || undefined} className={className} animate={controls} onClick={handleClick}>
         {children}
       </motion.div>
     )
@@ -51,7 +54,7 @@ export function Tappable({
     <motion.button
       type="button"
       data-tap={id}
-      aria-disabled={locked || undefined}
+      aria-disabled={isLocked || undefined}
       className={className} animate={controls}
       onClick={handleClick}
     >

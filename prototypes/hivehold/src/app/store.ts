@@ -26,6 +26,7 @@ export type AppState = ReturnType<typeof seed> & {
   pendingSwap: { choreId: string; to: PersonId; offer: 'dishes' | null; status: 'waiting' | 'declined' } | null
   queen: { line: string; mood: QueenMood }
   lockedBubble: { target: string; at: number } | null
+  locks: string[] // tap-id patterns that are locked right now (see locks.ts)
 }
 
 export type AppActions = {
@@ -35,6 +36,8 @@ export type AppActions = {
   openSheet(id: SheetId, choreId?: string): void
   closeSheet(): void
   tapLocked(target: string): void
+  setLocks(patterns: string[]): void
+  goHome(): void
   setClock(c: Clock): void
   setQueen(line: string, mood: QueenMood): void
   logChore(choreId: string, source: LogSource): void
@@ -97,6 +100,7 @@ function initialState(): AppState {
     pendingSwap: null,
     queen: { line: 'Good morning, Maya! The hive is humming along nicely today.', mood: 'cheerful' },
     lockedBubble: null,
+    locks: [],
   }
 }
 
@@ -153,6 +157,15 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
       set({ lockedBubble: null })
     })
     emit({ type: 'locked.tapped', target })
+  },
+
+  setLocks(patterns) {
+    set({ locks: patterns })
+  },
+
+  // Quietly back to the Home root with nothing open; emits nothing.
+  goHome() {
+    set({ tab: 'home', stack: [{ id: 'home' }], sheet: null })
   },
 
   setClock(c) {
