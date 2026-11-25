@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download } from 'lucide-react'
+import { saveResult } from '@/results/archive'
 import { useStory } from '@/story/engine'
 import { buildExport, downloadText, fileName, toCsv, type ExportFile } from '../export'
 import { clearSnapshot, markExported } from '../persist'
@@ -22,6 +23,30 @@ function currentExport(): ExportFile | null {
   })
 }
 
+type Files = { json: string; csv: string; jsonName: string; csvName: string }
+
+// Both downloads for the live session, or null before it has started.
+function currentFiles(): (Files & { participantId: string; startedAt: string }) | null {
+  const f = currentExport()
+  if (!f) return null
+  const { participantId, startedAt } = f.session
+  const at = new Date(startedAt)
+  return {
+    participantId,
+    startedAt,
+    json: JSON.stringify(f, null, 2),
+    csv: toCsv(f),
+    jsonName: fileName(participantId, at, 'json'),
+    csvName: fileName(participantId, at, 'csv'),
+  }
+}
+
+// Keeps a copy in this browser so the homepage can download it later.
+function archive(files: ReturnType<typeof currentFiles>): void {
+  if (!files) return
+  saveResult({ key: `${files.participantId}@${files.startedAt}`, savedAt: new Date().toISOString(), ...files })
+}
+
 const BUTTON =
   'inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2 text-[14px] font-semibold text-paper hover:bg-ink/85 disabled:opacity-40'
 
@@ -33,18 +58,21 @@ export function WrapUp() {
   const [file] = useState(currentExport)
   const [downloaded, setDownloaded] = useState(false)
 
+  // Saved on arrival (and after a resume), again when the notes lose focus, and on each download.
+  useEffect(() => archive(currentFiles()), [])
+
   const download = (ext: 'json' | 'csv') => {
-    const f = currentExport()
-    const s = useSession.getState()
-    if (!f || !s.meta) return
-    const name = fileName(s.meta.participantId, new Date(s.startedAtEpoch ?? Date.now()), ext)
-    if (ext === 'json') downloadText(name, JSON.stringify(f, null, 2), 'application/json')
-    else downloadText(name, toCsv(f), 'text/csv')
-    markExported(s.meta.participantId)
+    const files = currentFiles()
+    if (!files) return
+    archive(files)
+    if (ext === 'json') downloadText(files.jsonName, files.json, 'application/json')
+    else downloadText(files.csvName, files.csv, 'text/csv')
+    markExported(files.participantId)
     setDownloaded(true)
   }
 
   const next = () => {
+    archive(currentFiles())
     clearSnapshot()
     useSession.getState().resetAll()
     useStory.getState().restart()
@@ -60,6 +88,7 @@ export function WrapUp() {
           <textarea
             value={facilitatorNotes}
             onChange={(e) => useSession.getState().setFacilitatorNotes(e.target.value)}
+            onBlur={() => archive(currentFiles())}
             rows={5}
             className="mt-1 w-full rounded-md border border-ink/20 px-3 py-2 text-[14px] text-ink outline-none focus:border-amber"
           />
@@ -130,6 +159,13 @@ export function WrapUp() {
             </button>
           )}
         </div>
+        <p className="mt-3 text-[13px] text-graphite">
+          A copy is kept in this browser. You can download it again later from{' '}
+          <a href="results.html" className="font-medium text-ink underline underline-offset-2">
+            Saved results
+          </a>
+          .
+        </p>
       </div>
     </div>
   )

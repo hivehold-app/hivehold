@@ -3,7 +3,7 @@ import { TASK_ORDER, type TaskId } from './tasks'
 import type { LoggedEvent, TaskSummary } from './tracker'
 
 // The Test-mode session file (spec §8.2) and its one-row-per-task CSV (spec §8.3).
-// Pure apart from downloadText.
+// Pure apart from downloadText (re-exported from src/results).
 
 export type SessionMeta = { participantId: string; facilitator: string; noteTaker: string; device: string; soundOn: boolean }
 export type QuizAttempt = { quizId: string; answer: string; correct: boolean; atMs: number }
@@ -163,14 +163,5 @@ export function fileName(participantId: string, at: Date, ext: 'json' | 'csv'): 
   return `hivehold_${participantId}_${date}_${pad(at.getHours())}${pad(at.getMinutes())}.${ext}`
 }
 
-export function downloadText(name: string, text: string, mime: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: mime }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  // WebKit cancels the download if the URL is revoked synchronously.
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+// Lives in src/results so the homepage can download saved results too.
+export { downloadText } from '@/results/download'

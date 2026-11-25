@@ -119,4 +119,15 @@ test('test mode: optimal session exports a clean log', async ({ page }) => {
   await page.getByRole('button', { name: 'Download CSV' }).click()
   const csv = await readFile(await (await csvDownload).path(), 'utf8')
   expect(csv.split('\r\n')[0]).toBe(CSV_COLUMNS.join(','))
+
+  // A missed download can be had later from the Saved results page, linked from home.
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Saved results' }).click()
+  await expect(page).toHaveURL(/\/results(\.html)?$/)
+  await expect(page.getByRole('heading', { name: 'Saved results' })).toBeVisible()
+  const savedDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Get JSON for P99' }).click()
+  const saved = JSON.parse(await readFile(await (await savedDownload).path(), 'utf8'))
+  expect(saved.session.participantId).toBe('P99')
+  expect(saved.facilitatorNotes).toContain(NOTE)
 })

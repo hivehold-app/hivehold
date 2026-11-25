@@ -1,4 +1,4 @@
-// Bundle isolation check: nothing from src/test/ may ship in index.html (home) or present.html.
+// Bundle isolation check: nothing from src/test/ may ship in index.html (home), present.html or results.html.
 // Walks each entry's JS closure in the Vite manifest and greps it. Run after `npm run build`.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -49,8 +49,8 @@ function jsText(entry) {
     .join('\n')
 }
 
-// The homepage and Present page must both stay free of test-layer code.
-const clean = ['index.html', 'present.html'].map((entry) => [entry, jsText(entry)])
+// The homepage, Present page and Saved results page must stay free of test-layer code.
+const clean = ['index.html', 'present.html', 'results.html'].map((entry) => [entry, jsText(entry)])
 const test = jsText('test.html')
 let failed = false
 
@@ -69,4 +69,4 @@ for (const s of FORBIDDEN) {
 }
 
 if (failed) process.exit(1)
-console.log('check:bundle OK: the home and present bundles carry no test-layer code')
+console.log('check:bundle OK: the home, present and results bundles carry no test-layer code')
