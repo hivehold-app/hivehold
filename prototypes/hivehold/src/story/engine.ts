@@ -40,7 +40,7 @@ export function resolveItems(ch: Chapter, mode: Mode): Item[] {
 }
 
 const isHidden = (item: Item, s: StoryState) => item.kind === 'action' && !!item.hiddenUntil && !s.revealed[item.id]
-const isBlocked = (item: Item, s: StoryState) => !!item.after && !s.crossed[item.after]
+export const isBlocked = (item: Item, s: StoryState): boolean => !!item.after && !s.crossed[item.after]
 
 export function visibleItems(s: StoryState): Item[] {
   return s.items.filter((item) => !isHidden(item, s))
@@ -76,6 +76,17 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
     set({ phase: 'chapter', index, items: resolveItems(ch, get().mode), crossed: {}, revealed: {} })
     cleanup = ch.enter?.() ?? null
     emit({ type: 'story.chapterStarted', chapterId: ch.id })
+    // Goals already met (e.g. trash logged back in ch1, or on resume) would
+    // otherwise never cross, since their events have passed. Item order lets a
+    // newly crossed item unblock a later one.
+    const app = useApp.getState()
+    for (const item of get().items) {
+      const s = get()
+      if (item.kind !== 'action' || !item.satisfied || s.crossed[item.id] || isBlocked(item, s)) continue
+      if (!item.satisfied(app)) continue
+      if (isHidden(item, s)) reveal(item.id)
+      markCrossed(item, 'done')
+    }
   }
 
   const reveal = (itemId: string): void => {

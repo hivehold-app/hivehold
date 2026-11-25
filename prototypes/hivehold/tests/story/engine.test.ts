@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emit, subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
 import { useApp } from '@/app/store'
-import { REMINDER } from '@/app/reminders'
+import { REMINDER, SWAP_REPLY_MS } from '@/app/reminders'
 import { CHAPTERS } from '@/story/chapters'
 import { FLIP_DELAY_MS, FLIP_MS, resolveItems, useStory, visibleItems } from '@/story/engine'
 
@@ -79,6 +79,47 @@ describe('story engine', () => {
     expect(story().revealed['c2-bins']).toBe(true)
     expect(story().crossed['c2-bins']).toBe('done')
     expect(visibleIds()).toContain('c2-bins')
+    vi.advanceTimersByTime(REMINDER.fallbackMs * 2)
+    expect(trashShown()).toBe(0)
+    useApp.getState().addChore({ name: 'Water plants', day: 'Thu', owner: 'maya' })
+    story().cross('c2-reminder')
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().index).toBe(2)
+  })
+
+  it('crosses bins at ch2 start when trash was already logged in ch1', () => {
+    story().init('present')
+    story().begin()
+    useApp.getState().logChore('trash', 'home')
+    openChore('bathroom')
+    openChore('trash')
+    emit({ type: 'ui.tap', target: 'home.meter', screen: 'home' })
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().index).toBe(1)
+    expect(story().revealed['c2-bins']).toBe(true)
+    expect(story().crossed['c2-bins']).toBe('done')
+    useApp.getState().addChore({ name: 'Water plants', day: 'Thu', owner: 'maya' })
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().index).toBe(2)
+  })
+
+  it("crosses both ch3 actions at start when vacuum is already Jordan's", () => {
+    story().init('present')
+    story().begin()
+    useApp.getState().requestSwap('vacuum', 'jordan', null)
+    vi.advanceTimersByTime(SWAP_REPLY_MS)
+    expect(useApp.getState().chores.find((c) => c.id === 'vacuum')?.owner).toBe('jordan')
+    story().jumpTo(2)
+    expect(story().crossed).toEqual({ 'c3-cover': 'done', 'c3-through': 'done' })
+    vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
+    expect(story().index).toBe(3)
+  })
+
+  it('crosses only the request at ch3 start while a vacuum swap is pending', () => {
+    story().init('present')
+    useApp.getState().requestSwap('vacuum', 'jordan', null)
+    story().jumpTo(2)
+    expect(story().crossed).toEqual({ 'c3-cover': 'done' })
   })
 
   it('ignores cross() on the reminder quiz until bins is crossed', () => {

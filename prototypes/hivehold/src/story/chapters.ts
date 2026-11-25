@@ -1,9 +1,13 @@
 import { startTrashReminder } from '@/app/reminders'
+import type { AppState } from '@/app/store'
 import type { BusEvent } from '@/events/types'
 import type { Chapter } from './types'
 
 const openedChore = (choreId: string) => (e: BusEvent) =>
   e.type === 'screen.opened' && e.screen === 'chore' && e.choreId === choreId
+
+const choreById = (app: AppState, id: string) => app.chores.find((c) => c.id === id)
+const vacuumIsJordans = (app: AppState) => choreById(app, 'vacuum')?.owner === 'jordan'
 
 // The four notepad pages (spec §6.2). Copy stays label-free: no app button names.
 export const CHAPTERS: Chapter[] = [
@@ -58,6 +62,7 @@ export const CHAPTERS: Chapter[] = [
         taskId: 'A1',
         hint: 'Look for the plus to add something new, then pick tomorrow.',
         done: (e) => e.type === 'chore.added' && /plant/i.test(e.name) && e.day === 'Thu',
+        satisfied: (app) => app.chores.some((c) => /plant/i.test(c.name) && c.day === 'Thu'),
       },
       {
         kind: 'action',
@@ -67,6 +72,7 @@ export const CHAPTERS: Chapter[] = [
         hint: 'Answer the reminder, or tick the bins off on the first screen.',
         done: (e) => e.type === 'chore.logged' && e.choreId === 'trash',
         hiddenUntil: (e) => e.type === 'notification.shown' && e.id === 'trash',
+        satisfied: (app) => !!choreById(app, 'trash')?.doneAt,
       },
       {
         kind: 'quiz',
@@ -92,6 +98,7 @@ export const CHAPTERS: Chapter[] = [
         taskId: 'T3',
         hint: "Open the vacuuming and ask a housemate who's free on Friday.",
         done: (e) => e.type === 'swap.requested' && e.choreId === 'vacuum',
+        satisfied: (app) => vacuumIsJordans(app) || app.pendingSwap?.choreId === 'vacuum',
       },
       {
         kind: 'action',
@@ -100,6 +107,7 @@ export const CHAPTERS: Chapter[] = [
         taskId: 'T3',
         hint: 'Hang on a moment — an answer is on its way.',
         done: (e) => e.type === 'swap.accepted' && e.choreId === 'vacuum',
+        satisfied: vacuumIsJordans,
       },
       {
         kind: 'quiz',
