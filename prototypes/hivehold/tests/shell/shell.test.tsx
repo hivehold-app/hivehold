@@ -1,0 +1,72 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { emit } from '@/events/bus'
+import { useApp } from '@/app/store'
+import { useStory } from '@/story/engine'
+import { Shell } from '@/shell/Shell'
+import { sound } from '@/shell/sound'
+
+// canvas-confetti needs a real canvas.
+vi.mock('@/app/celebrate', () => ({ hexConfetti: vi.fn() }))
+
+const CH1 = ["what's running late, and whose is it?", "what's on your plate today?", "how's the house doing overall?"]
+const line = (text: string) => screen.getByText(text).closest('[data-note-line]')
+const openNotebook = () => userEvent.click(screen.getByRole('button', { name: 'open the notebook' }))
+
+beforeEach(() => {
+  useApp.getState().reset()
+  useStory.getState().init('present')
+})
+
+afterEach(() => {
+  useStory.getState().restart()
+  sound.setEnabled(false)
+})
+
+describe('Shell', () => {
+  it('opens the notebook from the cover onto chapter 1', async () => {
+    render(<Shell />)
+    expect(screen.getByText("You're Maya. Four bees, one hive.")).toBeInTheDocument()
+    await openNotebook()
+    expect(screen.getByText('Wednesday, 8:15 am')).toBeInTheDocument()
+    expect(CH1.map(line).every(Boolean)).toBe(true)
+    expect(document.querySelectorAll('[data-note-line]')).toHaveLength(3)
+  })
+
+  it("crosses chapter 1's lines as their present-mode events arrive", async () => {
+    render(<Shell />)
+    await openNotebook()
+    expect(line(CH1[0])).not.toHaveAttribute('data-crossed')
+    act(() => {
+      emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'bathroom' })
+      emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'trash' })
+      emit({ type: 'ui.tap', target: 'home.meter', screen: 'home' })
+    })
+    for (const text of CH1) expect(line(text)).toHaveAttribute('data-crossed', 'done')
+  })
+
+  it('uses a custom item renderer when one is passed', async () => {
+    render(<Shell renderItem={(item, s) => <p data-testid="custom">{`${item.id}:${s.crossed ?? 'open'}`}</p>} />)
+    await openNotebook()
+    expect(screen.getAllByTestId('custom').map((el) => el.textContent)).toEqual([
+      'c1-late:open',
+      'c1-today:open',
+      'c1-overall:open',
+    ])
+    expect(document.querySelector('[data-note-line]')).toBeNull()
+  })
+})
+
+describe('sound', () => {
+  it('is off by default and never throws without Web Audio', () => {
+    expect(sound.enabled).toBe(false)
+    sound.setEnabled(true)
+    expect(sound.enabled).toBe(true)
+    expect(() => {
+      sound.bzzz()
+      sound.scribble()
+      sound.page()
+    }).not.toThrow()
+  })
+})

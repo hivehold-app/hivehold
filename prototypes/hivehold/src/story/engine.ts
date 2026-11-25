@@ -52,6 +52,9 @@ let unsubscribe: (() => void) | null = null
 let cleanup: (() => void) | null = null
 let flipTimer: ReturnType<typeof setTimeout> | null = null
 
+// The chapter list init() was given, so the shell can show a page's title and situation.
+export const chapterAt = (index: number): Chapter | undefined => chapters[index]
+
 function stopChapter(): void {
   if (flipTimer) clearTimeout(flipTimer)
   flipTimer = null
