@@ -62,7 +62,7 @@ The study also measures **taps per action** and **times the user gets lost** (a 
 *(Sources: `prototype-plan.md`, `usability-study.md`.)*
 
 **Must be functional**
-- **Home screen:** Maya's assigned to-do list with clear overdue and due-today states, plus access to the calendar and ledger (chore history), and the hive health meter.
+- **Home screen:** Maya's assigned to-do list with clear overdue and due-today states, plus access to the calendar and logbook (chore history; renamed from "ledger" **(decision, Nov 26)**), and the hive health meter.
 - **Mark a chore done** (log it).
 - **Swap a chore** with a housemate (Jordan in the study), with the other person accepting and a clear confirmation (requirement C, ≤ 3 steps).
 - ~~**Raise a concern**~~: visible but **locked** in the prototype **(decision, Nov 24)**. The study focuses on A, B and C only.

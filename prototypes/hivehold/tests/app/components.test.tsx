@@ -54,6 +54,6 @@ describe('TabBar', () => {
   it('tags every tab with its tap id', () => {
     const { container } = render(<TabBar />)
     const ids = [...container.querySelectorAll('[data-tap]')].map((el) => el.getAttribute('data-tap'))
-    expect(ids).toEqual(['tab.home', 'tab.hive', 'tab.calendar', 'tab.ledger', 'tab.buzz'])
+    expect(ids).toEqual(['tab.home', 'tab.hive', 'tab.calendar', 'tab.logbook', 'tab.buzz'])
   })
 })

@@ -6,7 +6,7 @@ import { clearTimers, later } from './timers'
 import type {
   Clock,
   Day,
-  LedgerRow,
+  LogbookRow,
   LogSource,
   Notification,
   PersonId,
@@ -69,7 +69,7 @@ const DAY_NAMES: Record<Day, string> = {
 // What the accepted-swap banner calls a chore; others fall back to its name.
 const CHORE_ACTIVITY: Record<string, string> = { vacuum: 'vacuuming' }
 
-// Ledger rows read in the past tense like the seed's; added chores get a tick.
+// Logbook rows read in the past tense like the seed's; added chores get a tick.
 const DONE_LABEL: Record<string, string> = {
   trash: 'Took out trash & recycling',
   bathroom: 'Cleaned the bathroom',
@@ -81,8 +81,8 @@ const DONE_LABEL: Record<string, string> = {
   recycling: 'Sorted the recycling',
 }
 
-// Ledger style, e.g. { day: 'Wed', time: '18:40' } → "Wed 6:40 pm".
-function ledgerTime(c: Clock): string {
+// Logbook style, e.g. { day: 'Wed', time: '18:40' } → "Wed 6:40 pm".
+function logbookTime(c: Clock): string {
   const [h, m] = c.time.split(':').map(Number)
   const hour12 = h % 12 === 0 ? 12 : h % 12
   return `${c.day} ${hour12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`
@@ -186,21 +186,21 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
   },
 
   logChore(choreId, source) {
-    const { chores, people, clock, health, ledger } = get()
+    const { chores, people, clock, health, logbook } = get()
     const chore = chores.find((c) => c.id === choreId)
     if (!chore || chore.doneAt) return
     const onTime = isOnTime(chore, clock)
-    const row: LedgerRow = {
-      id: `l${ledger.length + 1}`,
+    const row: LogbookRow = {
+      id: `l${logbook.length + 1}`,
       who: chore.owner,
       what: DONE_LABEL[chore.id] ?? `${chore.name} ✓`,
-      when: ledgerTime(clock),
+      when: logbookTime(clock),
     }
     set({
       chores: chores.map((c) => (c.id === choreId ? { ...c, doneAt: clock } : c)),
       people: people.map((p) => (p.id === chore.owner ? { ...p, streak: onTime ? p.streak + 1 : 0 } : p)),
       health: onTime ? addHealth(health, HEALTH_LOG_ON_TIME) : health,
-      ledger: [row, ...ledger],
+      logbook: [row, ...logbook],
       queen: onTime
         ? { line: 'On time. The hive hums.', mood: 'proud' }
         : { line: "Logged. Late happens, and the hive's glad it's done.", mood: 'concerned' },
@@ -224,7 +224,7 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
     // Scripted reply: Jordan (free Friday) says yes, everyone else says no.
     cancelSwapReply = later(SWAP_REPLY_MS, () => {
       cancelSwapReply = null
-      const { chores, people, health, ledger, pendingSwap } = get()
+      const { chores, people, health, logbook, pendingSwap } = get()
       const chore = chores.find((c) => c.id === choreId)
       const name = (id: PersonId) => people.find((p) => p.id === id)!.name
       if (!chore || !pendingSwap) return
@@ -245,11 +245,11 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
       const from = chore.owner
       // First word of the chore name, e.g. "Vacuum living room" → "Vacuum".
       const short = chore.name.split(' ')[0]
-      const row: LedgerRow = {
-        id: `l${ledger.length + 1}`,
+      const row: LogbookRow = {
+        id: `l${logbook.length + 1}`,
         who: to,
         what: `${name(to)} covers ${short} · on ${name(from)}'s behalf`,
-        when: ledgerTime(get().clock),
+        when: logbookTime(get().clock),
         onBehalfOf: from,
       }
       set({
@@ -259,7 +259,7 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
           return c
         }),
         health: addHealth(health, HEALTH_SWAP_ACCEPTED),
-        ledger: [row, ...ledger],
+        logbook: [row, ...logbook],
         queen: { line: `${name(to)}'s got your back. That's teamwork!`, mood: 'cheerful' },
         pendingSwap: null,
       })

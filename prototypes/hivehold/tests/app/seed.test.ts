@@ -22,10 +22,10 @@ describe('seed', () => {
     expect(seed().chores.filter((c) => /plant/i.test(c.name))).toEqual([])
   })
 
-  it('has a realistic ledger with one row done on a housemate’s behalf', () => {
-    const { ledger } = seed()
-    expect(ledger.length).toBeGreaterThanOrEqual(8)
-    expect(ledger.filter((r) => r.onBehalfOf)).toHaveLength(1)
+  it('has a realistic logbook with one row done on a housemate’s behalf', () => {
+    const { logbook } = seed()
+    expect(logbook.length).toBeGreaterThanOrEqual(8)
+    expect(logbook.filter((r) => r.onBehalfOf)).toHaveLength(1)
   })
 
   it('returns fresh state each call so a reset cannot see old mutations', () => {

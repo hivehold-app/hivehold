@@ -36,7 +36,7 @@ export type Notification = {
   collapsed: boolean
 }
 
-export type LedgerRow = { id: string; who: PersonId; what: string; when: string; onBehalfOf?: PersonId }
+export type LogbookRow = { id: string; who: PersonId; what: string; when: string; onBehalfOf?: PersonId }
 
 export type QueenMood = 'neutral' | 'cheerful' | 'proud' | 'concerned' | 'sleepy'
 

@@ -85,11 +85,11 @@ describe('app store navigation', () => {
   it('reset restores the seed, clears timers and emits nothing', () => {
     vi.useFakeTimers()
     const s = useApp.getState()
-    s.selectTab('ledger')
+    s.selectTab('logbook')
     s.openSheet('add')
     s.setClock({ day: 'Wed', time: '18:40' })
     s.setQueen('Busy day in the hive!', 'proud')
-    s.tapLocked('ledger.row')
+    s.tapLocked('logbook.row')
     useApp.setState({ health: 40 })
     events = []
     useApp.getState().reset()

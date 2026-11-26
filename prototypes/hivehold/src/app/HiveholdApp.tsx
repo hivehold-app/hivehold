@@ -8,7 +8,7 @@ import { Calendar } from './screens/Calendar'
 import { ChoreDetail } from './screens/ChoreDetail'
 import { Hive } from './screens/Hive'
 import { Home } from './screens/Home'
-import { Ledger } from './screens/Ledger'
+import { Logbook } from './screens/Logbook'
 import { AddChoreSheet } from './sheets/AddChoreSheet'
 import { SwapSheet } from './sheets/SwapSheet'
 import { currentScreen, useApp } from './store'
@@ -41,8 +41,8 @@ function renderScreen(s: Screen): ReactNode {
       return s.choreId === undefined ? null : <ChoreDetail choreId={s.choreId} />
     case 'calendar':
       return <Calendar />
-    case 'ledger':
-      return <Ledger />
+    case 'logbook':
+      return <Logbook />
     case 'buzz':
       return <Buzz />
     default:

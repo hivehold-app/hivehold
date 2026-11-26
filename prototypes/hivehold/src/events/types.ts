@@ -3,7 +3,7 @@
 
 export type PersonId = 'maya' | 'jordan' | 'sam' | 'priya'
 export type Day = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'
-export type TabId = 'home' | 'hive' | 'calendar' | 'ledger' | 'buzz'
+export type TabId = 'home' | 'hive' | 'calendar' | 'logbook' | 'buzz'
 export type ScreenId = TabId | 'chore'
 export type SheetId = 'add' | 'swap'
 export type LogSource = 'banner' | 'home' | 'detail' | 'hive'

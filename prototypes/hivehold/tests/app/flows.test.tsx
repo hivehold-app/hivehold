@@ -160,16 +160,16 @@ describe('shallow tabs', () => {
     expect(events).toContainEqual({ type: 'locked.tapped', target: 'buzz.concern' })
   })
 
-  it('lists ledger rows newest first with the on-behalf note', async () => {
+  it('lists logbook rows newest first with the on-behalf note', async () => {
     const user = userEvent.setup()
     render(<HiveholdApp />)
-    await user.click(el('tab.ledger')!)
+    await user.click(el('tab.logbook')!)
     expect(screen.getByText("Emptied the compost bin · on Priya's behalf")).toBeInTheDocument()
-    const rows = [...document.querySelectorAll('[data-tap^="ledger.row."]')]
+    const rows = [...document.querySelectorAll('[data-tap^="logbook.row."]')]
     expect(rows).toHaveLength(10)
-    expect(rows[0]).toHaveAttribute('data-tap', 'ledger.row.l10')
+    expect(rows[0]).toHaveAttribute('data-tap', 'logbook.row.l10')
     await user.click(rows[0])
-    expect(events).toContainEqual({ type: 'locked.tapped', target: 'ledger.row.l10' })
+    expect(events).toContainEqual({ type: 'locked.tapped', target: 'logbook.row.l10' })
   })
 
   it("shows the week on Calendar with today's chores", async () => {

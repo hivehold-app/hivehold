@@ -9,7 +9,7 @@ const TABS: { id: TabId; label: string; icon: Icon }[] = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'hive', label: 'Hive', icon: Hexagon },
   { id: 'calendar', label: 'Calendar', icon: CalendarBlank },
-  { id: 'ledger', label: 'Ledger', icon: Notebook },
+  { id: 'logbook', label: 'Logbook', icon: Notebook },
   { id: 'buzz', label: 'Buzz', icon: ChatCircleDots },
 ]
 

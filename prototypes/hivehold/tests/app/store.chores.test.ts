@@ -42,7 +42,7 @@ describe('logChore', () => {
     expect(s.health).toBe(74)
     expect(person('maya').streak).toBe(7)
     expect(chore('trash').doneAt).toEqual({ day: 'Wed', time: '18:40' })
-    expect(s.ledger[0]).toEqual({ id: 'l11', who: 'maya', what: 'Took out trash & recycling', when: 'Wed 6:40 pm' })
+    expect(s.logbook[0]).toEqual({ id: 'l11', who: 'maya', what: 'Took out trash & recycling', when: 'Wed 6:40 pm' })
     expect(s.queen).toEqual({ line: 'On time. The hive hums.', mood: 'proud' })
     expect(events).toContainEqual({ type: 'chore.logged', choreId: 'trash', source: 'home', onTime: true })
   })
@@ -86,7 +86,7 @@ describe('addChore', () => {
   it('logging an added chore falls back to its name with a tick', () => {
     useApp.getState().addChore({ name: 'Water the plants', day: 'Thu', owner: 'maya' })
     useApp.getState().logChore('added-1', 'home')
-    expect(useApp.getState().ledger[0].what).toBe('Water the plants ✓')
+    expect(useApp.getState().logbook[0].what).toBe('Water the plants ✓')
   })
 })
 
@@ -108,7 +108,7 @@ describe('requestSwap', () => {
     expect(r.health).toBe(76)
     expect(r.pendingSwap).toBeNull()
     expect(r.queen.mood).toBe('cheerful')
-    expect(r.ledger[0]).toMatchObject({ who: 'jordan', what: "Jordan covers Vacuum · on Maya's behalf" })
+    expect(r.logbook[0]).toMatchObject({ who: 'jordan', what: "Jordan covers Vacuum · on Maya's behalf" })
     expect(r.notifications).toContainEqual({
       id: 'swap-accepted-1',
       kind: 'swap-accepted',

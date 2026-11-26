@@ -37,8 +37,8 @@ Built with **React 19, TypeScript, Tailwind CSS v4, Vite, Zustand, and Motion**.
    - Post-task ease survey, thank-you screen, and facilitator wrap-up with **JSON and CSV export**.
 
 ### In-App Features
-- **Seeded Starting State:** Wednesday 8:15 am, Maya's trash due tonight (`21:00`), Sam's bathroom cleaning overdue from Tuesday, Jordan's kitchen counters already done, and a populated chore ledger.
-- **Core Screens:** `Home` (assigned chores, Hive Health meter, Queen Bee), `Hive` (household status, member streaks, overdue visibility), `Chore Detail`, `Calendar`, `Ledger`, and `Buzz`.
+- **Seeded Starting State:** Wednesday 8:15 am, Maya's trash due tonight (`21:00`), Sam's bathroom cleaning overdue from Tuesday, Jordan's kitchen counters already done, and a populated chore logbook.
+- **Core Screens:** `Home` (assigned chores, Hive Health meter, Queen Bee), `Hive` (household status, member streaks, overdue visibility), `Chore Detail`, `Calendar`, `Logbook`, and `Buzz`.
 - **Working Flows:**
   - Check off / log chores with confetti celebration and health updates.
   - Add a new chore (with day chips through Sunday).
