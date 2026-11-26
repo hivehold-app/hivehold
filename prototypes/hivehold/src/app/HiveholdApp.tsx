@@ -83,7 +83,7 @@ export function HiveholdApp() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                className="absolute inset-0 overflow-y-auto bg-paper pb-[112px]"
+                className="phone-scroll absolute inset-0 overflow-y-auto bg-paper pb-[112px] [--phone-scroll-end:116px]"
                 style={{ zIndex: depth }}
               >
                 {renderScreen(top)}

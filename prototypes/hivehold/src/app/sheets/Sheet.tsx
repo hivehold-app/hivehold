@@ -51,7 +51,7 @@ export function Sheet({ id, title, children }: { id: SheetId; title: string; chi
             Cancel
           </Tappable>
         </header>
-        <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pb-2">{children}</div>
+        <div className="phone-scroll flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pb-2">{children}</div>
       </motion.section>
     </div>
   )

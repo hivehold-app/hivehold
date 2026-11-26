@@ -30,6 +30,35 @@
   --font-ios: -apple-system, "SF Pro Text", "Inter Variable", sans-serif;
 }
 
+/* Scroll areas inside the phone: a honey pill with an ink outline (like the active tab's pad) on a
+   clear track, instead of the desktop's default white bar. --phone-scroll-end lifts the track's
+   bottom end, so on screens it stops above the floating tab bar. */
+@utility phone-scroll {
+  /* Firefox only: Chromium ignores the ::-webkit-scrollbar rules below once these are set. */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-honey) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 12px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin-top: 10px;
+    margin-bottom: var(--phone-scroll-end, 10px);
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 2.5px solid transparent;
+    border-radius: 9999px;
+    background: var(--color-honey) padding-box;
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+  &::-webkit-scrollbar-thumb:hover,
+  &::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-amber);
+  }
+}
+
 body {
   margin: 0;
   background-color: var(--color-desk);
