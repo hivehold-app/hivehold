@@ -97,6 +97,7 @@ type Chapter = {
   situation: string;             // one handwritten line
   clock: { day: 'Wed'; time: '6:40' }; // drives the status bar + app "now"
   enter?: (app: AppApi) => void; // scripted state changes on entering (e.g. schedule the banner)
+  locks?: string[];              // tap-id patterns locked while this chapter is open (§6.4)
   items: Item[];
 };
 type Item =
@@ -105,6 +106,7 @@ type Item =
 ```
 
 - Items are crossed off in any order unless `after: itemId` is set.
+- On chapter start the engine sets the app's locks to the chapter's `locks` and quietly returns the phone to Home (§6.4). The app only knows "these tap ids are locked", never which chapter is open.
 - Quiz items exist only in Test mode. In Present mode a quiz item is replaced by its `presentAlt` action item if one is given, otherwise omitted. The quiz content (question, options, accepted answers, feedback) lives in `test/quizzes.ts`, keyed by `quizId`, so Present mode never bundles it.
 - When all items on a page are crossed, the engine waits ~900 ms (let the scribble land), plays the page flip, runs the next chapter's `enter`, and starts it.
 - The engine exposes `onItemCrossed`, `onChapterStart/End` callbacks; the test layer hooks these for timing.
@@ -284,7 +286,7 @@ Situation: *"Priya's back and asks how the house is doing."*
 - *catch up on who's doing what* — action: open the Hive tab. (Present mode keeps this.)
 - *anything still late? whose?* — quiz (MC: **Sam · bathroom** ✓ / Jordan · vacuum / Maya · trash / nothing late). Present alt: action — open Sam's overdue chore from the Hive view.
 - *whose streak is the longest right now?* — quiz (MC: **Maya** ✓ (7) / Jordan / Sam / Priya). Deterministic: Maya's on-time trash log always happens in ch2. Present alt: none.
-- *how's the hive now compared to wednesday morning?* — quiz (MC: **better** ✓ / same / worse); readable from the delta chip. Present alt: none.
+- *how's the hive now compared to wednesday morning?* — quiz (MC: **better** ✓ / same / worse); readable from the delta chip. Present alt: none. The correct option is worked out when the answer is checked, from hive health against the seed 68: above → better, equal → same, below → worse. On the normal path it's always "better"; a facilitator Skip of chapters 2 and 3 can leave it at 68.
 On-path: Hive tab and its rows/avatars, Home (status visible there too). Optimal taps: 1 (Hive tab).
 
 **Ending.** After the last cross-off: the doodle bee zips across the pad with a "bzzz!" (sound if enabled), the page shows a big handwritten "the hive is happy :)", hex confetti over the phone, Queen Bee proud on screen. Present mode: "play again" (and auto-reset after 90 s idle on this page). Test mode: proceeds to the survey (§8).
@@ -301,7 +303,24 @@ All five tabs render; only focus areas go deep.
 | **Ledger** | Display only: ~10 static history rows (who, what, when, "on X's behalf"), plus live rows appended by this session's logs/swaps. Rows not tappable. |
 | **Buzz** | Display only: Queen Bee note feed (scripted), and a **"Raise a concern"** button that is locked. |
 
-**Locked behaviour:** any locked control (Raise a concern, chips/rows in shallow tabs, Ask to swap in ch2, profile avatar, settings gear) responds with a small wiggle and a Queen Bee speech bubble: *"This part of the hive is still being built."* It emits `locked.tapped`. It never navigates. In Present mode only, if the tester is off-path, the notepad's current item gets a faint pencil underline wiggle as a gentle nudge (**builder's call**; no nudge in Test mode).
+**Locked behaviour:** any locked control (Raise a concern, chips/rows in shallow tabs, Ask to swap in ch2, profile avatar, settings gear, and the chapter locks in §6.4) responds with a small wiggle and a Queen Bee speech bubble: *"This part of the hive is still being built."* It emits `locked.tapped`. It never navigates. In Present mode only, if the tester is off-path, the notepad's current item gets a faint pencil underline wiggle as a gentle nudge (**builder's call**; no nudge in Test mode).
+
+### 6.4 Out-of-order actions
+
+**Rule:** a tester must never be able to complete a later chapter's goal early, or do something that makes a later chapter impossible. Anything that would is locked (standard locked behaviour above) until its chapter opens. This holds in both modes, so the facilitator's Skip is a last resort, not a recovery tool.
+
+Each chapter lists its locks as tap-id patterns, where `*` matches one dot-separated segment (`*.chore.*.check` matches `home.chore.trash.check` and `hive.chore.vacuum.check`). The cover page uses chapter 1's locks; the ending page has none.
+
+| Chapter | Locked | Why |
+|---|---|---|
+| ch1 | `*.add`, `*.chore.*.check`, `chore.*.log`, `chore.*.swap` | Chapter 1 is read-only. Adding the plants, logging the trash or swapping the vacuum here would cross later items before their task starts and lose that task's measures. |
+| ch2 | `*.chore.vacuum.check`, `chore.vacuum.log`, `chore.*.swap` | Logging the vacuum hides Swap and makes chapter 3 impossible. Swapping the trash away means Maya can't check it off and the banner credits Jordan. Swapping the vacuum belongs to chapter 3. The trash check-off stays open (Review Focus 1 in the plan). |
+| ch3 | `*.chore.vacuum.check`, `chore.vacuum.log` | Logging the vacuum instead of swapping it makes the chapter impossible. |
+| ch4 | — | Nothing left can break. |
+
+Also on every chapter start:
+- **Back to Home.** The phone quietly returns to the Home tab with no sheet or detail open, and emits no events, so every task starts from the same screen and its optimal taps hold. (This also means chapter 4's "open the Hive tab" can't be missed by already being there.)
+- **Goals met anyway are crossed.** If a chapter's goal is already true when it opens (only reachable through a resume or a future change to these locks), its item is crossed at once instead of waiting for an event that already happened.
 
 ---
 
@@ -336,10 +355,10 @@ Hidden; toggled by **Ctrl+Shift+H** (also Esc to close). A small dark pill docke
 
 ### 7.4 Survey (tester, ~1 minute)
 
-On a fresh notepad page, Caveat headings, large tap targets. Scales and wording match interview Q1, Q5 and Q6 (1 = very easy … 5 = very hard), shown as five hex buttons; the interview then skips asking for these numbers and goes straight to "why":
-1. How easy or hard was it to tell what you could do in the app? (findEase)
-2. How hard was it to log the chore as done? (logEase)
-3. How hard was it to swap the chore with Jordan? (swapEase)
+On a fresh notepad page, Caveat headings, large tap targets. Scales and wording match interview Q1, Q5 and Q6 (1 = very hard … 5 = very easy), shown as five hex buttons; the interview then skips asking for these numbers and goes straight to "why":
+1. How easy was it to tell what you could do in the app? (findEase)
+2. How easy was it to log the chore as done? (logEase)
+3. How easy was it to swap the chore with Jordan? (swapEase)
 4. One word for Hivehold (optional, short text) (oneWord)
 "Done" → thank-you.
 
@@ -434,7 +453,7 @@ One row per task, columns in this order (matches the coding sheet, then extras):
 ## 11. Shell details
 
 - **Desk:** `desk` colour with subtle paper-fibre noise (tiny inline SVG `feTurbulence` or a small PNG) and a very faint embossed honeycomb pattern.
-- **Notepad:** off-white, faint blue-grey ruled lines and a red margin line, torn top edge (SVG mask), soft shadow, −2° tilt. A yellow pencil lies along its bottom edge (decorative; it "lifts" slightly when a scribble animates).
+- **Notepad:** off-white, faint blue-grey ruled lines and a red margin line, torn top edge (SVG mask), soft shadow, −2° tilt.
 - **Scribble:** a pre-drawn hand-scribble SVG path per line width (2–3 variants chosen at random), `graphite` stroke, drawn left→right over ~450 ms with a soft pencil sound (if sound on).
 - **Page flip:** Motion 3D `rotateX` curl from the top binding (~700 ms), next page revealed underneath. Reduced motion: crossfade.
 - **Celebrations:** per cross-off (scribble + tiny pencil tick sound), per chapter (page flip + Queen Bee reaction in the app), per story end (doodle bee + "bzzz!" + confetti).
@@ -444,7 +463,7 @@ One row per task, columns in this order (matches the coding sheet, then extras):
 
 ## 12. Testing the prototype itself
 
-- Unit (Vitest): story matchers cross the right items for given events; path tagger marks on/off-path correctly for each task; export JSON validates against a TypeScript type and the CSV has the documented columns; quiz short-answer validator.
+- Unit (Vitest): story matchers cross the right items for given events; each chapter's locks block the out-of-order actions in §6.4; path tagger marks on/off-path correctly for each task; export JSON validates against a TypeScript type and the CSV has the documented columns; quiz short-answer validator.
 - E2E (Playwright): (1) Test mode: setup P99 → complete all chapters on the optimal path → survey → notes → JSON download parsed and checked (5 tasks, offPathTaps 0, quizzes first-try correct). (2) Present mode: run through on the optimal path; assert no test-only module is in the built `index` bundle (check build manifest).
 - Manual check: reduced-motion, 1440 × 900 and 1920 × 1080, offline (disable network after load).
 

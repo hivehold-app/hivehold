@@ -33,6 +33,7 @@
 3. **Page refresh mid-session in Test mode.** Expected: setup shows "Resume P03?"; resuming restores app, story and log and re-runs the current chapter's `enter` so a pending reminder re-arms. Test in Task 16.
 4. **Short-answer quiz with odd input** ("  BINS ", "garbge", empty string). Expected: trimmed/lowercased match passes, one-letter typo on a ≥5-char keyword passes, empty input is ignored (no attempt recorded). Test in Task 14.
 5. **Facilitator presses Skip during chapter 2 while A1 and T2 overlap.** Expected: Skip acts on the most recently started active task only, and that task's outcome is `skipped` while the other keeps running. Test in Task 13.
+6. **Out-of-order actions** (spec §6.4): logging the vacuum before chapter 3 is over, swapping the trash, or adding the plants / logging the trash in chapter 1. Expected: each is locked (wiggle, Queen bubble, `locked.tapped`), nothing in the app changes, and no later item gets crossed early. Every chapter starts on Home. Test in Task 11a; the `hive-trend` answer key follows hive health (Task 14).
 
 ---
 
@@ -69,7 +70,7 @@ prototypes/hivehold/
       Shell.tsx                      # desk layout with slots
       Desk.tsx, Notepad.tsx, NoteLine.tsx, Scribble.tsx, PageFlip.tsx, CoverPage.tsx, EndingPage.tsx, DoodleBee.tsx
       phone/PhoneFrame.tsx, phone/StatusBar.tsx, phone/useFitScale.ts
-      sound.ts                       # synthesized scribble / page / bzzz, muted by default
+      sound.ts                       # synthesized scribble / page / bzzz, on by default
     present/
       PresentApp.tsx, PresentControls.tsx, StuckHint.tsx, useIdleReset.ts, useNudge.ts
     test/
@@ -379,7 +380,7 @@ export function startTrashReminder(): () => void; // returns stop
 - Consumes: Tasks 4–7.
 - Produces:
   - `Sheet({ id, title, children })` — Motion bottom sheet inside the phone screen, spring in, drag-down or `*.cancel` to close.
-  - **AddChoreSheet**: name input (`add.name`), suggestion chips "Water plants", "Take out compost", "Clean oven" (`add.suggest.water-plants` etc. — fill the name), day chips Mon–Sun starting at the clock's next day (`add.day.<Day>`, default none selected), owner HexAvatars (`add.owner.<id>`, default Maya), **Save** (`add.save`, disabled until name + day) → `addChore` + close + Queen cheerful "Added. The hive thanks you."
+  - **AddChoreSheet**: name input (`add.name`), suggestion chips "Water plants", "Take out compost", "Clean oven" (`add.suggest.water-plants` etc. — fill the name), day chips from the clock's next day through Sun — never a day already past this week, since a chore has no week and an earlier day would be late (`add.day.<Day>`, default none selected), owner HexAvatars (`add.owner.<id>`, default Maya), **Save** (`add.save`, disabled until name + day) → `addChore` + close + Queen cheerful "Added. The hive thanks you."
   - **SwapSheet** "Who can cover?": a hex card per other housemate with availability chip for the chore's day ("Free Fri", "Busy Fri", "Away") (`swap.person.<id>`); "Offer in return" chips "Jordan's Thu dishes" (`swap.offer.dishes`, only shown when Jordan is picked) / "Nothing, just a favour" (`swap.offer.none`, default); **Send request** (`swap.send`) → `requestSwap` + close. Optimal path is row → Swap → Jordan → Send (4 taps).
   - **Banner**: iOS-style notification over the top of the screen (below the Dynamic Island): Queen icon, "Hivehold · now", title, body, action buttons Log it / Snooze 30 min / Ask to swap (`banner.<id>.log|snooze|swap`). Collapsed state is a slim stacked pill (`banner.<id>.open` expands). Swap-result banners have no actions and auto-dismiss after 4 s. On `swap.accepted`, call `hexConfetti()`.
   - **Calendar** (display only): Mon–Sun strip with per-person coloured dots and initials, today highlighted, list of today's chores. Everything is `Tappable locked` with `calendar.*` ids.
@@ -465,12 +466,12 @@ export function NoteLine(props: { text: string; crossed?: 'done' | 'skipped'; ma
 export const sound: { enabled: boolean; setEnabled(v: boolean): void; scribble(): void; page(): void; bzzz(): void };
 ```
 - **Desk**: `desk` colour, inline SVG `feTurbulence` paper-fibre noise, faint embossed honeycomb pattern.
-- **Notepad**: off-white, blue-grey rules, red margin line, torn top edge (SVG mask), soft shadow, −2° tilt, decorative yellow pencil along the bottom that lifts while a scribble draws. Shows the chapter title, the situation line, then visible items. Revealed items write in (clip-path left→right, ~600 ms).
+- **Notepad**: off-white, blue-grey rules, red margin line, torn top edge (SVG mask), soft shadow, −2° tilt. Shows the chapter title, the situation line, then visible items. Revealed items write in (clip-path left→right, ~600 ms).
 - **Scribble**: 3 pre-drawn zigzag SVG paths, one picked at random per line, `graphite`, animated `pathLength 0→1` over ~450 ms; `sound.scribble()`. Skipped items get a lighter dashed strike.
 - **PageFlip**: `rotateX` curl from the top binding over `FLIP_MS`, next page underneath; reduced motion → crossfade; `sound.page()`.
 - **CoverPage**: "Hivehold", DoodleBee, "You're Maya. Four bees, one hive.", button "open the notebook" → `useStory.begin()`.
 - **EndingPage**: DoodleBee zips across the pad with a dotted trail, "bzzz!" (`sound.bzzz()`), big handwritten "the hive is happy :)", `hexConfetti()`, Queen `proud` in the app.
-- **sound.ts**: Web Audio synthesis (scribble = short band-passed noise bursts; page = noise sweep; bzzz = sawtooth ~180 Hz with 30 Hz vibrato, 700 ms). Default disabled; never throws if `AudioContext` is unavailable.
+- **sound.ts**: Web Audio synthesis (scribble = short band-passed noise bursts; page = noise sweep; bzzz = sawtooth ~180 Hz with 30 Hz vibrato, 700 ms). Default enabled; never throws if `AudioContext` is unavailable.
 - **Layout** (§10): ≥1100 px notepad left (~360 px), phone centred, empty right side; 800–1099 px narrower pad overlapping desk edge; <800 px phone only with a slim notepad drawer at the top.
 
 - [ ] **Step 1: Write failing tests** — Shell with story in present mode on cover shows "open the notebook"; clicking it shows "Wednesday, 8:15 am" and three lines; emitting the ch1 present-alt events crosses lines (`data-crossed="done"`); a custom `renderItem` is used when passed; `sound.bzzz()` does not throw in jsdom.
@@ -505,6 +506,41 @@ export const sound: { enabled: boolean; setEnabled(v: boolean): void; scribble()
 
 ---
 
+### Task 11a: Chapter locks and back-to-Home (spec §6.4)
+
+Added after Tasks 1–11 were built, from an audit of out-of-order play. It changes code from Tasks 4, 7 and 9.
+
+**Files:**
+- Create: `src/app/locks.ts`
+- Modify: `src/app/store.ts`, `src/app/track.tsx`, `src/story/types.ts`, `src/story/chapters.ts`, `src/story/engine.ts`
+- Test: `tests/app/locks.test.tsx`, `tests/story/locks.test.ts`
+
+**Interfaces:**
+```ts
+// src/app/locks.ts
+export function matchesLock(pattern: string, id: string): boolean; // split both on '.', same segment count, '*' matches any one segment
+export function isLockedTarget(locks: string[], id: string): boolean;
+// src/app/store.ts (additions)
+locks: string[];                 // [] at seed; reset() clears it
+setLocks(patterns: string[]): void; // no event
+goHome(): void;                  // tab 'home', stack [home], sheet closed; emits nothing
+// src/story/types.ts
+Chapter.locks?: string[];
+```
+Rules:
+- `Tappable` treats an id as locked when its `locked` prop is set **or** `isLockedTarget(useApp.locks, id)`. Locked taps behave exactly as today (`ui.tap`, then `tapLocked` → `locked.tapped`, wiggle, bubble, `onTap` not called). `aria-disabled` follows the combined value.
+- `chapters.ts` locks, copied from spec §6.4: ch1 `['*.add', '*.chore.*.check', 'chore.*.log', 'chore.*.swap']`; ch2 `['*.chore.vacuum.check', 'chore.vacuum.log', 'chore.*.swap']`; ch3 `['*.chore.vacuum.check', 'chore.vacuum.log']`; ch4 none.
+- Engine `startChapter`: `setLocks(ch.locks ?? [])` and `goHome()` first, then the existing steps (clock, `enter`, `satisfied` check, `story.chapterStarted`). Phase `ending`: `setLocks([])`. Cover (after `init` and `restart`): `setLocks(chapters[0]?.locks ?? [])`. Banners are left alone.
+- The app still knows nothing about chapters: `app/` sees only a list of patterns.
+
+- [ ] **Step 1: Write failing tests** — `matchesLock('*.chore.*.check','home.chore.trash.check')` true, `('*.add','add.save')` false, `('chore.*.log','chore.trash.log.x')` false. Rendered `HiveholdApp` with the story in present mode: on the cover and in ch1, clicking `home.chore.trash.check` emits `locked.tapped` and trash stays undone, `home.add` opens no sheet; `jumpTo(1)`: `home.chore.vacuum.check` locked and vacuum undone, `home.chore.trash.check` logs the trash, `chore.trash.swap` and `chore.vacuum.swap` locked; `jumpTo(2)`: `chore.vacuum.swap` opens the swap sheet, `chore.vacuum.log` locked; `jumpTo(3)`: nothing locked. Back-to-Home: on the Hive tab with a chore detail pushed and the add sheet open, `jumpTo(3)` leaves tab `home`, one-screen stack, no sheet, and emits no `tab.selected` / `screen.opened` before `story.chapterStarted`; then clicking `tab.hive` crosses `c4-catchup` (whatever its id is). Ending: `locks` is `[]`.
+- [ ] **Step 2: Run** `npx vitest run tests/app/locks.test.tsx tests/story/locks.test.ts` — Expected: FAIL.
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `npm test && npm run lint` — Expected: all pass (existing tests that log or swap in a chapter where it's now locked must be updated to do it in the right chapter, not weakened), lint clean.
+- [ ] **Step 5: Commit** — `feat(hivehold): chapter locks for out-of-order actions`
+
+---
+
 ### Task 12: Study task definitions (routes)
 
 **Files:**
@@ -528,7 +564,7 @@ Values:
 | T1 | RQ1 | A | 0 | `home.*`, `tab.home`, `chore.back`, `hive.meter` | home, chore | chapter start |
 | A1 | — (record `[]`) | B | 4 | `home.add`, `hive.add`, `add.*` | home, hive | chapter start |
 | T2 | RQ2 | B | 1 | `banner.trash.*`, `home.chore.trash.*`, `hive.chore.trash.*`, `chore.trash.*`, `chore.back` | home, chore | `notification.shown` id `trash` |
-| T3 | RQ3 | C | 4 | `home.chore.vacuum.open`, `hive.chore.vacuum.open`, `chore.vacuum.swap`, `swap.person.jordan`, `swap.offer.*`, `swap.send`, `banner.swap-*`, `chore.back` | home, hive, chore | chapter start |
+| T3 | RQ3 | C | 4 | `home.chore.vacuum.open`, `hive.chore.vacuum.open`, `chore.vacuum.swap`, `swap.person.jordan`, `swap.offer.*`, `swap.send`, `banner.swap-accepted-*`, `chore.back` | home, hive, chore | chapter start |
 | T4 | RQ1, RQ2 | A | 1 | `tab.hive`, `hive.*`, `tab.home`, `home.*`, `chore.back` | hive, home, chore | chapter start |
 
 `isOnPath`: `ui.tap` → target matches; `ui.deadTap` → false; `locked.tapped` → false; `screen.opened`/`tab.selected` → screen in `screens`; other events → not tap-like (excluded from counts).
@@ -590,7 +626,8 @@ Rules (§8.1 + the overlap rule):
 - Produces:
 ```ts
 export type Quiz = { id: string; taskId: TaskId; question: string } &
-  ({ kind: 'mc'; options: string[]; correct: string } | { kind: 'short'; keywords: string[]; correctLabel: string });
+  ({ kind: 'mc'; options: string[]; correct: string | (() => string) } | { kind: 'short'; keywords: string[]; correctLabel: string });
+// a function `correct` is resolved each time an answer is checked
 export const QUIZZES: Record<string, Quiz>;
 export function checkAnswer(q: Quiz, answer: string): boolean | null; // null = empty → not an attempt
 export function levenshtein(a: string, b: string): number;
@@ -604,14 +641,14 @@ Quiz content (§6.2; question = the notepad line):
 - `vacuum-who` mc: "Maya", "Jordan" ✓, "Sam", "nobody yet"
 - `still-late` mc: "Sam · bathroom" ✓, "Jordan · vacuum", "Maya · trash", "nothing late"
 - `longest-streak` mc: "Maya" ✓, "Jordan", "Sam", "Priya"
-- `hive-trend` mc: "better" ✓, "same", "worse"
+- `hive-trend` mc: "better" ✓, "same", "worse" — `correct` is a function of `useApp.getState().health` against `HEALTH_START` (68): above "better", equal "same", below "worse" (spec §6.2 ch4)
 
 `checkAnswer` short: trim + lowercase; true if any word of the answer equals a keyword, or is within Levenshtein 1 of a keyword of length ≥ 5. Empty after trim → `null`.
 
 - `TestItem: ItemRenderer` — action items render `NoteLine`; quiz items render `NoteLine` with a small pencil "?" marker and, when it's the first open unblocked quiz on the page, a `StickyQuiz`.
 - `StickyQuiz({ quiz, onAttempt(answer, correct), onCorrect })` — yellow sticky slaps on (slight rotation, shadow); MC via Radix `RadioGroup` styled as handwriting, short via one-line input; button "that's it". Correct → peel-off animation, then `onCorrect` (caller does `useStory.cross(itemId)`). Wrong → gentle shake, red-pencil margin note with the next `RETRY_LINES` line (Gochi Hand), picked MC option lightly struck through and disabled. No hints. The phone stays usable while a sticky is open.
 
-- [ ] **Step 1: Write failing tests** — `checkAnswer(reminder,'  BINS ')` true; `'garbge'` true; `'the dog'` false; `''` null; `levenshtein('kitten','sitting')` 3; mc exact match only. Sticky: wrong option → `onAttempt('Maya · trash', false)`, margin note shows a `RETRY_LINES` entry, option disabled, text contains no "wrong"; then correct → `onCorrect` called once.
+- [ ] **Step 1: Write failing tests** — `checkAnswer(reminder,'  BINS ')` true; `'garbge'` true; `'the dog'` false; `''` null; `levenshtein('kitten','sitting')` 3; mc exact match only; `hive-trend` accepts "better" at health 74 and "same" (not "better") at 68. Sticky: wrong option → `onAttempt('Maya · trash', false)`, margin note shows a `RETRY_LINES` entry, option disabled, text contains no "wrong"; then correct → `onCorrect` called once.
 - [ ] **Step 2: Run** `npx vitest run tests/test/checkAnswer.test.ts tests/test/sticky.test.tsx` — Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** — Expected: pass.
@@ -669,7 +706,7 @@ export function downloadText(name: string, text: string, mime: string): void; //
   - `persist.ts`: `saveSnapshot()` (on every recorded event, to `sessionStorage['hivehold.session']`: session + `useApp.getState()` data fields + `useStory` state + `tracker.snapshot()`), `loadSnapshot()`, `clearSnapshot()`, `resume(snapshot)` (restore all three, `useStory.jumpTo(index)` which re-runs the chapter's `enter`; T0 offset so `t` continues), `exportedIds(): string[]` / `markExported(id)` in `localStorage['hivehold.exportedIds']`.
   - **Setup** (Inter, plain): participant ID (`/^P\d{2}$/`, inline error otherwise; warning "P03 was already exported on this browser" if in `exportedIds`), facilitator, note-taker, device (prefilled "Study laptop"), sound toggle, **Start session**. If a snapshot exists: "Resume P03?" with Resume / Discard. Then the cover page; `t0` is set by "open the notebook".
   - **FacilitatorStrip**: toggled by Ctrl+Shift+H, closed by Esc; dark pill bottom-right with Assisted, Skip task, Note (input + save), Restart session (Radix confirm dialog → `resetAll` + `useStory.restart()` + clear snapshot), current task id and elapsed mm:ss. Uses `lucide-react` icons.
-  - **Survey**: new notepad page, the three questions with interview wording (§7.4) and five hex buttons labelled 1–5 with "very easy" / "very hard" end labels, plus optional "one word for Hivehold"; **done** enabled when the three ratings are set.
+  - **Survey**: new notepad page, the three questions with interview wording (§7.4) and five hex buttons labelled 1–5 with "very hard" / "very easy" end labels, plus optional "one word for Hivehold"; **done** enabled when the three ratings are set.
   - **Thanks**: "thank you, P03 — you were a great bee.", DoodleBee, confetti; small "continue (facilitator)" text button → wrap-up.
   - **WrapUp** (Inter): facilitator notes textarea, the in-session notes list, summary table (task, time, optimal / on-path / off-path taps, quiz first-try n/m, outcome), **Download JSON**, **Download CSV** (each calls `markExported`), then **Start next participant** (`resetAll`, clear snapshot, back to setup).
   - `TestApp`: `useStory.init('test')`; renders Setup | `<Shell renderItem={TestItem} overlay={<FacilitatorStrip/>} ending={…}/>` (ending shows the shell celebration then after 2.5 s `finishStory()`) | Survey | Thanks | WrapUp. Imports `TEST_LAYER_MARKER` and sets `document.body.dataset.layer = TEST_LAYER_MARKER` so the bundle check can find it.
@@ -703,5 +740,5 @@ export function downloadText(name: string, text: string, mime: string): void; //
 
 ## Self-review notes
 
-- Spec coverage: §3 → Tasks 1, 2, 9, 16; §4 → Task 1; §5 → Tasks 6–8, 10; §6 → Tasks 3, 5, 7–9; §7 → Tasks 14, 16; §8 → Tasks 12, 13, 15; §9 → Task 11; §10 → Tasks 6, 10; §11 → Task 10; §12 → Tasks 2–17, 17.
+- Spec coverage: §3 → Tasks 1, 2, 9, 11a, 16; §6.4 → Task 11a; §4 → Task 1; §5 → Tasks 6–8, 10; §6 → Tasks 3, 5, 7–9; §7 → Tasks 14, 16; §8 → Tasks 12, 13, 15; §9 → Task 11; §10 → Tasks 6, 10; §11 → Task 10; §12 → Tasks 2–17, 17.
 - Plan deviations from the spec, all minor: the bus is a hand-written `Set` instead of `mitt` (one channel, no gain); sounds are synthesized instead of bundled files (offline, no licensing); Present-mode nudges trigger on locked/dead taps because route data lives in `test/`.
