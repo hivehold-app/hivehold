@@ -21,7 +21,7 @@ export function Hive() {
         <h1 className="font-display text-[28px] font-semibold text-ink">The hive</h1>
         <ChunkyButton id="hive.add" onTap={() => useApp.getState().openSheet('add')} className="flex items-center gap-1 px-3 py-1.5 text-[15px]">
           <Plus size={18} weight="bold" aria-hidden="true" />
-          Add
+          Add chore
         </ChunkyButton>
       </div>
       <HiveMeter health={health} start={HEALTH_START} id="hive.meter" />

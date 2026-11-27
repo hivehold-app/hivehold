@@ -132,7 +132,7 @@ export function Home() {
         <h1 className="font-display text-[24px] font-semibold text-ink">Your chores</h1>
         <ChunkyButton id="home.add" onTap={() => useApp.getState().openSheet('add')} className="flex items-center gap-1 px-3 py-1.5 text-[15px]">
           <Plus size={18} weight="bold" aria-hidden="true" />
-          Add
+          Add chore
         </ChunkyButton>
       </div>
 
