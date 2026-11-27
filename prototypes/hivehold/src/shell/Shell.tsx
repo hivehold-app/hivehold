@@ -32,7 +32,7 @@ export function Shell({
   ending?: ReactNode
 }) {
   const clock = useApp((s) => s.clock)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(true)
 
   return (
     <Desk>
