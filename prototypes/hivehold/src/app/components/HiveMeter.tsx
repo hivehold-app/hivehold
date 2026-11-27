@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { healthBand, HEALTH_MAX } from '../rules'
 import { later } from '../timers'
@@ -73,7 +73,18 @@ function BearPaw() {
   )
 }
 
-export function HiveMeter({ health, start, id }: { health: number; start: number; id: 'home.meter' | 'hive.meter' }) {
+// `footer` renders inside the card, below the meter and outside its tap target.
+export function HiveMeter({
+  health,
+  start,
+  id,
+  footer,
+}: {
+  health: number
+  start: number
+  id: 'home.meter' | 'hive.meter'
+  footer?: ReactNode
+}) {
   const [explaining, setExplaining] = useState(false)
   const cancel = useRef<(() => void) | null>(null)
   useEffect(() => () => cancel.current?.(), [])
@@ -94,11 +105,11 @@ export function HiveMeter({ health, start, id }: { health: number; start: number
 
   const delta = Math.round(health - start)
   return (
-    <div className="relative">
+    <div className="relative rounded-3xl border-2 border-ink bg-white shadow-[0_3px_0_var(--color-ink)]">
       <Tappable
         id={id}
         onTap={toggleExplainer}
-        className="relative flex w-full cursor-pointer items-center gap-4 rounded-3xl border-2 border-ink bg-white p-3 pr-4 text-left shadow-[0_3px_0_var(--color-ink)]"
+        className="relative flex w-full cursor-pointer items-center gap-4 rounded-3xl p-3 pr-4 text-left"
       >
         <Honeycomb health={health} />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
@@ -114,6 +125,7 @@ export function HiveMeter({ health, start, id }: { health: number; start: number
         </div>
         {health < 40 && <BearPaw />}
       </Tappable>
+      {footer}
       <AnimatePresence>
         {explaining && (
           <motion.div

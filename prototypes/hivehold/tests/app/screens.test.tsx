@@ -24,16 +24,17 @@ afterEach(() => {
 const tap = (container: HTMLElement, id: string) => userEvent.click(container.querySelector(`[data-tap="${id}"]`)!)
 
 describe('Home', () => {
-  it('shows trash under Today and the late bathroom in the house', () => {
-    render(<HiveholdApp />)
+  it('shows trash under Today and the late bathroom in the hive card', async () => {
+    const { container } = render(<HiveholdApp />)
     const today = screen.getByRole('region', { name: 'Today' })
     expect(within(today).getByText('Take out trash & recycling')).toBeInTheDocument()
-    const houseLate = screen.getByRole('region', { name: 'Running late in the house' })
-    expect(within(houseLate).getByText('Clean bathroom')).toBeInTheDocument()
-    expect(within(houseLate).getByText('1 day late')).toBeInTheDocument()
-    // Not Maya's, so it opens but has no checkbox.
-    expect(document.querySelector('[data-tap="home.chore.bathroom.open"]')).toBeInTheDocument()
-    expect(document.querySelector('[data-tap="home.chore.bathroom.check"]')).not.toBeInTheDocument()
+    const holdingBack = screen.getByRole('region', { name: 'Holding the hive back' })
+    expect(within(holdingBack).getByText('Clean bathroom')).toBeInTheDocument()
+    expect(within(holdingBack).getByText('1 day late')).toBeInTheDocument()
+    // Others' chores no longer appear in "Your chores".
+    expect(container.querySelector('[data-tap="home.chore.bathroom.open"]')).not.toBeInTheDocument()
+    await tap(container, 'home.late.bathroom.open')
+    expect(useApp.getState().stack).toEqual([{ id: 'home' }, { id: 'chore', choreId: 'bathroom' }])
     // Empty groups are hidden.
     expect(screen.queryByRole('region', { name: 'Late' })).not.toBeInTheDocument()
   })
