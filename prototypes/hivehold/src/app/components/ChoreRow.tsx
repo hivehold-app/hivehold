@@ -52,7 +52,7 @@ function HexCheck({ done }: { done: boolean }) {
 // opens the chore detail. The owner's avatar is always shown. It reads the live
 // chore so a row exiting under AnimatePresence (Hive) still shows the check-off;
 // on removal it lingers a moment, then slides out.
-export function ChoreRow({ chore: given, prefix }: { chore: Chore; prefix: 'home' | 'hive' }) {
+export function ChoreRow({ chore: given, prefix, hideOwner = false }: { chore: Chore; prefix: 'home' | 'hive'; hideOwner?: boolean }) {
   const chore = useApp((s) => s.chores.find((c) => c.id === given.id)) ?? given
   const clock = useApp((s) => s.clock)
   const owner = useApp((s) => s.people.find((p) => p.id === chore.owner)!)
@@ -65,19 +65,24 @@ export function ChoreRow({ chore: given, prefix }: { chore: Chore; prefix: 'home
     <motion.li
       layout
       exit={{ opacity: 0, x: 24, transition: { delay: 0.5, duration: 0.25 } }}
-      className="flex items-center gap-2"
+      className="flex items-center gap-1.5"
     >
       {checkable ? (
         <Tappable
           id={`${prefix}.chore.${chore.id}.check`}
           onTap={() => useApp.getState().logChore(chore.id, prefix)}
-          className="shrink-0"
+          className="-mx-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
         >
           <span className="sr-only">{`Mark ${chore.name} done`}</span>
           <HexCheck done={false} />
         </Tappable>
       ) : (
-        done && chore.owner === 'maya' && <HexCheck done />
+        done &&
+        chore.owner === 'maya' && (
+          <span className="-mx-1.5 flex h-11 w-11 shrink-0 items-center justify-center">
+            <HexCheck done />
+          </span>
+        )
       )}
       <Tappable
         id={`${prefix}.chore.${chore.id}.open`}
@@ -101,7 +106,7 @@ export function ChoreRow({ chore: given, prefix }: { chore: Chore; prefix: 'home
             )}
           </span>
         </span>
-        <HexAvatar person={owner} size={30} />
+        {!hideOwner && <HexAvatar person={owner} size={30} />}
       </Tappable>
     </motion.li>
   )

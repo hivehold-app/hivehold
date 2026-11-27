@@ -25,7 +25,7 @@ export type AppState = ReturnType<typeof seed> & {
   notifications: Notification[]
   pendingSwap: { choreId: string; to: PersonId; offer: 'dishes' | null; status: 'waiting' | 'declined' } | null
   queen: { line: string; mood: QueenMood }
-  lockedBubble: { target: string; at: number } | null
+  lockedBubble: { target: string; at: number; reason?: 'unbuilt' | 'story' } | null
   locks: string[] // tap-id patterns that are locked right now (see locks.ts)
 }
 
@@ -35,7 +35,7 @@ export type AppActions = {
   pop(): void
   openSheet(id: SheetId, choreId?: string): void
   closeSheet(): void
-  tapLocked(target: string): void
+  tapLocked(target: string, reason?: 'unbuilt' | 'story'): void
   setLocks(patterns: string[]): void
   goHome(): void
   setClock(c: Clock): void
@@ -158,9 +158,9 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
     emit({ type: 'sheet.closed', id: sheet.id })
   },
 
-  tapLocked(target) {
+  tapLocked(target, reason = 'unbuilt') {
     cancelLockedBubble?.()
-    set({ lockedBubble: { target, at: Date.now() } })
+    set({ lockedBubble: { target, at: Date.now(), reason } })
     cancelLockedBubble = later(LOCKED_BUBBLE_MS, () => {
       cancelLockedBubble = null
       set({ lockedBubble: null })

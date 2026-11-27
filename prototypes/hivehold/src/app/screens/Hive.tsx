@@ -42,7 +42,7 @@ export function Hive() {
             <ul className="flex flex-col gap-2">
               <AnimatePresence>
                 {theirs.map((c) => (
-                  <ChoreRow key={c.id} chore={c} prefix="hive" />
+                  <ChoreRow key={c.id} chore={c} prefix="hive" hideOwner />
                 ))}
               </AnimatePresence>
             </ul>

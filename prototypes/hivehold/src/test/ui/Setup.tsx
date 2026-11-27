@@ -4,7 +4,7 @@ import { useSession } from '../session'
 
 export const PARTICIPANT_ID = /^P\d{2}$/
 
-const FIELD = 'mt-1 w-full rounded-md border border-ink/20 bg-white px-3 py-2 text-[15px] text-ink outline-none focus:border-amber'
+const FIELD = 'mt-1 w-full rounded-md border border-ink/20 bg-white px-3 py-2 text-[15px] text-ink placeholder:text-graphite/80 outline-none focus:border-amber'
 const LABEL = 'block text-[13px] font-medium text-graphite'
 const BUTTON = 'rounded-md bg-ink px-4 py-2 text-[15px] font-semibold text-paper hover:bg-ink/85 disabled:opacity-40'
 
@@ -107,7 +107,7 @@ export function Setup() {
           </label>
         </div>
 
-        <p className="mt-5 text-[13px] text-graphite">
+        <p className="mt-5 text-pretty text-[13px] text-graphite">
           Press Ctrl+Shift+H during the session for the facilitator strip.
         </p>
         <button type="submit" className={`${BUTTON} mt-4`}>

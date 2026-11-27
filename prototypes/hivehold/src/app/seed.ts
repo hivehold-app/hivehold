@@ -7,15 +7,15 @@ import type { Chore, Clock, LogbookRow, Person } from './types'
 export function seed(): { people: Person[]; chores: Chore[]; health: number; clock: Clock; logbook: LogbookRow[] } {
   const people: Person[] = [
     { id: 'maya', name: 'Maya', initial: 'M', color: '#F2705B', streak: 6, availability: {} },
-    { id: 'jordan', name: 'Jordan', initial: 'J', color: '#1FA39A', streak: 3, availability: { Fri: 'free' } },
-    { id: 'sam', name: 'Sam', initial: 'S', color: '#8C6BE0', streak: 0, availability: { Fri: 'busy' } },
+    { id: 'jordan', name: 'Jordan', initial: 'J', color: '#1FA39A', streak: 3, availability: { Thu: 'busy', Fri: 'free' } },
+    { id: 'sam', name: 'Sam', initial: 'S', color: '#8C6BE0', streak: 0, availability: { Thu: 'free', Fri: 'busy' } },
     {
       id: 'priya',
       name: 'Priya',
       initial: 'P',
       color: '#3D8BFD',
       streak: 4,
-      availability: { Mon: 'away', Tue: 'away', Wed: 'away', Fri: 'away' },
+      availability: { Mon: 'away', Tue: 'away', Wed: 'away', Thu: 'away', Fri: 'away' },
     },
   ]
 

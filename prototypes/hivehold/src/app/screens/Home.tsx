@@ -49,31 +49,33 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-5 px-5 pb-6 pt-2">
-      <header className="flex items-center justify-between">
-        <Tappable id="home.profile" locked className="rounded-full">
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center">
+        <Tappable id="home.profile" locked className="flex h-11 w-11 items-center justify-center justify-self-start rounded-full">
           <HexAvatar person={maya} size={38} />
         </Tappable>
         <span className="font-display text-[22px] font-semibold text-ink">Hivehold</span>
-        <Tappable id="home.settings" locked className="flex h-[38px] w-[38px] items-center justify-center">
-          <span className="sr-only">Settings</span>
-          <Gear size={26} className="text-ink" aria-hidden="true" />
-        </Tappable>
+        <div className="flex items-center justify-self-end gap-1">
+          <div
+            title="Your streak"
+            className="flex items-center rounded-full border-2 border-ink bg-white px-2.5 py-1 shadow-[0_2px_0_var(--color-ink)]"
+          >
+            <StreakBadge streak={maya.streak} />
+          </div>
+          <Tappable id="home.settings" locked className="flex h-11 w-11 items-center justify-center rounded-full">
+            <span className="sr-only">Settings</span>
+            <Gear size={24} className="text-ink" aria-hidden="true" />
+          </Tappable>
+        </div>
       </header>
 
       <div className="flex items-end gap-2">
         <QueenBee mood={queen.mood} size={52} />
-        <p className="rounded-2xl rounded-bl-sm border-2 border-ink bg-white px-3 py-2 font-body text-[15px] font-semibold leading-snug text-ink">
+        <p className="rounded-2xl rounded-bl-sm border-2 border-ink bg-white px-3 py-2 font-body text-[15px] font-semibold leading-snug text-ink shadow-[0_3px_0_var(--color-ink)]">
           {queen.line}
         </p>
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <HiveMeter health={health} start={HEALTH_START} id="home.meter" />
-        <div className="flex flex-col items-center gap-0.5">
-          <StreakBadge streak={maya.streak} />
-          <span className="font-body text-[12px] font-semibold text-graphite">your streak</span>
-        </div>
-      </div>
+      <HiveMeter health={health} start={HEALTH_START} id="home.meter" />
 
       <div className="flex items-center justify-between">
         <h1 className="font-display text-[24px] font-semibold text-ink">Your chores</h1>
@@ -86,7 +88,11 @@ export function Home() {
       <ChoreGroup title="Late" chores={inGroup('Late')} />
       <ChoreGroup title="Today" chores={inGroup('Today')} />
       <ChoreGroup title="This week" chores={inGroup('This week')} />
-      <ChoreGroup title="Running late in the house" chores={houseLate} />
+      {houseLate.length > 0 && (
+        <div className="border-t-2 border-dashed border-ink/15 pt-4">
+          <ChoreGroup title="Running late in the house" chores={houseLate} />
+        </div>
+      )}
     </div>
   )
 }

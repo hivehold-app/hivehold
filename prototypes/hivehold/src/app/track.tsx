@@ -36,12 +36,14 @@ export function Tappable({
   const handleClick = () => {
     track(id)
     if (isLocked) {
-      useApp.getState().tapLocked(id)
+      useApp.getState().tapLocked(id, lockedProp ? 'unbuilt' : 'story')
       void controls.start(WIGGLE)
       return
     }
     onTap?.()
   }
+
+  const focusClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1'
 
   if (as === 'div') {
     return (
@@ -55,7 +57,8 @@ export function Tappable({
       type="button"
       data-tap={id}
       aria-disabled={isLocked || undefined}
-      className={className} animate={controls}
+      className={className ? `${focusClass} ${className}` : focusClass}
+      animate={controls}
       onClick={handleClick}
     >
       {children}

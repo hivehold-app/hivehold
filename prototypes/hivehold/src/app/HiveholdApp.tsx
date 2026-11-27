@@ -83,7 +83,7 @@ export function HiveholdApp() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                className="phone-scroll absolute inset-0 overflow-y-auto bg-paper pb-[112px] [--phone-scroll-end:116px]"
+                className="phone-scroll absolute inset-0 overflow-y-auto bg-paper pb-[128px] [--phone-scroll-end:120px]"
                 style={{ zIndex: depth }}
               >
                 {renderScreen(top)}
@@ -94,7 +94,7 @@ export function HiveholdApp() {
               peeking out around it. It stays put across screen transitions and lets taps through. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[120px] bg-linear-to-t from-paper from-25% to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[128px] bg-linear-to-t from-paper from-50% via-paper/85 via-75% to-transparent"
           />
           <TabBar />
         </div>

@@ -14,8 +14,8 @@
   --color-desk: #E9E2D3;
   --color-graphite: #4A4540;
   --color-redpencil: #C8442F;
-  --color-late: #E2483D;
-  --color-done: #2FA36B;
+  --color-late: #C83228;
+  --color-done: #1E7E4E;
 
   --color-maya: #F2705B;
   --color-jordan: #1FA39A;
@@ -40,7 +40,7 @@
     scrollbar-color: var(--color-honey) transparent;
   }
   &::-webkit-scrollbar {
-    width: 12px;
+    width: 8px;
   }
   &::-webkit-scrollbar-track {
     background: transparent;
@@ -48,7 +48,7 @@
     margin-bottom: var(--phone-scroll-end, 10px);
   }
   &::-webkit-scrollbar-thumb {
-    border: 2.5px solid transparent;
+    border: 1.5px solid transparent;
     border-radius: 9999px;
     background: var(--color-honey) padding-box;
     box-shadow: inset 0 0 0 1.5px var(--color-ink);

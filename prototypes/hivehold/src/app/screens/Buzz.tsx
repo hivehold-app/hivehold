@@ -39,7 +39,7 @@ export function Buzz() {
           </li>
         ))}
       </ul>
-      <ChunkyButton id="buzz.concern" locked tone="paper">
+      <ChunkyButton id="buzz.concern" locked tone="paper" className="border-dashed opacity-75">
         Raise a concern
       </ChunkyButton>
     </div>

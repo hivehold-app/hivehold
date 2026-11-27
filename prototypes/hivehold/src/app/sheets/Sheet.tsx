@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { motion, type PanInfo } from 'motion/react'
 import { useApp } from '../store'
 import { Tappable } from '../track'
@@ -15,7 +15,15 @@ const close = () => useApp.getState().closeSheet()
 // iOS-style bottom sheet over the whole phone screen, tab bar and status bar
 // included. The backdrop is a `<id>.cancel` target, so a press on it closes the
 // sheet and is never logged as a dead tap above the catcher's box.
-export function Sheet({ id, title, children }: { id: SheetId; title: string; children: ReactNode }) {
+export function Sheet({ id, title, subtitle, children }: { id: SheetId; title: string; subtitle?: string; children: ReactNode }) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.y > CLOSE_OFFSET || info.velocity.y > CLOSE_VELOCITY) close()
   }
@@ -45,13 +53,16 @@ export function Sheet({ id, title, children }: { id: SheetId; title: string; chi
         onDragEnd={onDragEnd}
       >
         <div className="mx-auto mt-2 h-[5px] w-[40px] shrink-0 rounded-full bg-graphite/40" aria-hidden="true" />
-        <header className="flex shrink-0 items-center justify-between px-5 pb-3 pt-3">
-          <h2 className="font-display text-[24px] font-semibold text-ink">{title}</h2>
-          <Tappable id={`${id}.cancel`} onTap={close} className="font-display text-[17px] font-medium text-graphite">
+        <header className="flex shrink-0 items-start justify-between gap-3 px-5 pb-3 pt-3">
+          <div className="min-w-0">
+            <h2 className="font-display text-[24px] font-semibold leading-tight text-ink">{title}</h2>
+            {subtitle && <p className="mt-0.5 truncate font-body text-[15px] font-semibold text-graphite">{subtitle}</p>}
+          </div>
+          <Tappable id={`${id}.cancel`} onTap={close} className="-mr-2 -mt-1 rounded-xl px-2 py-2 font-display text-[17px] font-medium text-graphite">
             Cancel
           </Tappable>
         </header>
-        <div className="phone-scroll flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pb-2">{children}</div>
+        <div className="phone-scroll flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pb-2 pt-1">{children}</div>
       </motion.section>
     </div>
   )
