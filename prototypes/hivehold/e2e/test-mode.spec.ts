@@ -85,7 +85,7 @@ test('test mode: optimal session exports a clean log', async ({ page }) => {
   // Chapter 4 (T4): the hive tab, then three quizzes. Health rose from 68, so "better".
   await expect(page.getByText('Thursday, 7:30 pm')).toBeVisible()
   await tap(page, 'tab.hive')
-  await answer(page, 'anything still late', { pick: 'Sam · bathroom' })
+  await answer(page, "what's on priya's list", { pick: 'clean out fridge' })
   await answer(page, 'whose streak is the longest', { pick: 'Maya' })
   await answer(page, "how's the hive now compared to wednesday morning", { pick: 'better' })
 
@@ -111,7 +111,7 @@ test('test mode: optimal session exports a clean log', async ({ page }) => {
     expect(t.offPathTaps, t.id).toBe(0)
     for (const q of t.quizzes) expect(q.firstTryCorrect, q.id).toBe(true)
   }
-  expect(tasks.flatMap((t) => t.quizzes)).toHaveLength(8)
+  expect(tasks.flatMap((t) => t.quizzes)).toHaveLength(9)
   expect(tasks.find((t) => t.id === 'T2')?.extras?.logSource).toBe('banner')
   expect(json.survey.findEase).toBe(2)
   expect(json.facilitatorNotes).toContain(NOTE)

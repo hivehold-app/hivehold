@@ -153,11 +153,11 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         kind: 'quiz',
-        id: 'c4-late',
-        text: 'anything still late? whose?',
+        id: 'c4-priya',
+        text: "what's on priya's list this week?",
         taskId: 'T4',
-        quizId: 'still-late',
-        presentAlt: { done: openedChore('bathroom'), hint: "Find the chore that's still marked late and open it." },
+        quizId: 'priya-list',
+        presentAlt: { done: openedChore('fridge'), hint: "Priya's chores are on the hive tab — open her fridge one." },
       },
       {
         kind: 'quiz',

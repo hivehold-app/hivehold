@@ -284,7 +284,7 @@ On-path: Home vacuum row (also Hive vacuum row), detail, Swap, picker, Jordan, r
 **Chapter 4 — "Thursday, 7:30 pm" — T4 Checking household status (RQ1/RQ2, Req A)**
 Situation: *"Priya's back and asks how the house is doing."*
 - *catch up on who's doing what* — action: open the Hive tab. (Present mode keeps this.)
-- *anything still late? whose?* — quiz (MC: **Sam · bathroom** ✓ / Jordan · vacuum / Maya · trash / nothing late). Present alt: action — open Sam's overdue chore from the Hive view.
+- *what's on priya's list this week?* — quiz (MC: **clean out fridge** ✓ / vacuum living room / mop kitchen floor / nothing, she's been away). Only the Hive view lists Priya's chores, and no earlier chapter can change them (a swap to Priya is always declined). Replaces an earlier "anything still late? whose?", which repeated chapter 1's answer. Present alt: action — open Priya's fridge chore from the Hive view.
 - *whose streak is the longest right now?* — quiz (MC: **Maya** ✓ (7) / Jordan / Sam / Priya). Deterministic: Maya's on-time trash log always happens in ch2. Present alt: none.
 - *how's the hive now compared to wednesday morning?* — quiz (MC: **better** ✓ / same / worse); readable from the delta chip. Present alt: none. The correct option is worked out when the answer is checked, from hive health against the seed 68: above → better, equal → same, below → worse. On the normal path it's always "better"; a facilitator Skip of chapters 2 and 3 can leave it at 68.
 On-path: Hive tab and its rows/avatars, Home (status visible there too). Optimal taps: 1 (Hive tab).

@@ -69,13 +69,15 @@ export const QUIZZES: Record<string, Quiz> = {
     options: ['Maya', 'Jordan', 'Sam', 'nobody yet'],
     correct: 'Jordan',
   },
-  'still-late': {
-    id: 'still-late',
+  // Only the Hive view lists Priya's chores. No earlier chapter can move one onto
+  // or off her list (a swap to Priya is always declined), so the answer is fixed.
+  'priya-list': {
+    id: 'priya-list',
     taskId: 'T4',
-    question: 'anything still late? whose?',
+    question: "what's on priya's list this week?",
     kind: 'mc',
-    options: ['Sam · bathroom', 'Jordan · vacuum', 'Maya · trash', 'nothing late'],
-    correct: 'Sam · bathroom',
+    options: ['clean out fridge', 'vacuum living room', 'mop kitchen floor', "nothing, she's been away"],
+    correct: 'clean out fridge',
   },
   'longest-streak': {
     id: 'longest-streak',
