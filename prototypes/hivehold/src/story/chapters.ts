@@ -23,10 +23,21 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'quiz',
         id: 'c1-late',
-        text: "what's running late, and whose is it?",
+        text: "what's running late?",
+        taskId: 'T1',
+        quizId: 'late-what',
+        presentAlt: { done: openedChore('bathroom'), hint: "Find the chore that's marked late and open it." },
+      },
+      {
+        kind: 'quiz',
+        id: 'c1-whose',
+        text: 'whose chore is running late?',
         taskId: 'T1',
         quizId: 'late-whose',
-        presentAlt: { done: openedChore('bathroom'), hint: "Open the chore that's marked late to see whose it is." },
+        presentAlt: {
+          done: (e) => e.type === 'screen.opened' && e.screen === 'hive',
+          hint: "The hexagon tab lists every bee's chores — find whose one is marked late.",
+        },
       },
       {
         kind: 'quiz',

@@ -59,8 +59,9 @@ test('test mode: optimal session exports a clean log', async ({ page }) => {
   await page.getByRole('button', { name: 'Start session' }).click()
   await page.getByRole('button', { name: 'open the notebook' }).click()
 
-  // Chapter 1 (T1): three quizzes.
-  await answer(page, "what's running late", { pick: 'Sam · bathroom' })
+  // Chapter 1 (T1): four quizzes.
+  await answer(page, "what's running late", { type: 'bathroom' })
+  await answer(page, 'whose chore is running late', { pick: 'Sam' })
   await answer(page, "what's on your plate today", { pick: 'take out trash' })
   await answer(page, "how's the house doing overall", { pick: 'doing okay' })
 

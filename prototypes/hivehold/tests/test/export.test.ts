@@ -26,8 +26,8 @@ const summaryFor = (id: (typeof TASK_ORDER)[number], i: number): TaskSummary => 
 })
 
 const attempts: QuizAttempt[] = [
-  { quizId: 'late-whose', answer: 'Maya · trash', correct: false, atMs: 100 },
-  { quizId: 'late-whose', answer: 'Sam · bathroom', correct: true, atMs: 200 },
+  { quizId: 'late-whose', answer: 'Maya', correct: false, atMs: 100 },
+  { quizId: 'late-whose', answer: 'Sam', correct: true, atMs: 200 },
   { quizId: 'today-mine', answer: 'take out trash', correct: true, atMs: 300 },
 ]
 
@@ -86,7 +86,7 @@ describe('export', () => {
     const row = toCsv(build()).split('\r\n')[1].split(',')
     const col = (name: string) => row[CSV_COLUMNS.indexOf(name)]
     expect(col('lostIncidents')).toBe('')
-    expect(col('quizFirstTryCorrect')).toBe('1/3')
+    expect(col('quizFirstTryCorrect')).toBe('1/4')
     expect(col('quizWrongAttempts')).toBe('1')
     expect(col('findEase')).toBe('2')
     expect(col('swapEase')).toBe('')
@@ -107,10 +107,11 @@ describe('export', () => {
     const f = build()
     const late = f.quizzes.find((q) => q.id === 'late-whose')!
     expect(late.taskId).toBe('T1')
-    expect(late.correctAnswer).toBe('Sam · bathroom')
+    expect(late.correctAnswer).toBe('Sam')
     expect(late.attempts).toHaveLength(2)
     const t1 = f.tasks.find((t) => t.id === 'T1')!
     expect(t1.quizzes).toEqual([
+      { id: 'late-what', firstTryCorrect: false, attempts: 0 },
       { id: 'late-whose', firstTryCorrect: false, attempts: 2 },
       { id: 'today-mine', firstTryCorrect: true, attempts: 1 },
       { id: 'hive-overall', firstTryCorrect: false, attempts: 0 },

@@ -62,9 +62,9 @@ describe('useSession', () => {
     useSession.getState().start(META)
     useStory.getState().begin()
     clock = 12_345.6789
-    useSession.getState().attempt('late-whose', 'Sam · bathroom', true)
+    useSession.getState().attempt('late-whose', 'Sam', true)
     useSession.getState().addNote('fine')
-    for (const id of ['c1-late', 'c1-today', 'c1-overall']) useStory.getState().cross(id)
+    for (const id of ['c1-late', 'c1-whose', 'c1-today', 'c1-overall']) useStory.getState().cross(id)
     const s = useSession.getState()
     expect(s.events.every((e) => Number.isInteger(e.t))).toBe(true)
     expect(s.attempts[0].atMs).toBe(2345)
@@ -78,11 +78,11 @@ describe('useSession', () => {
     useSession.getState().start(META)
     useStory.getState().begin()
     clock = 13_000
-    useSession.getState().attempt('late-whose', 'Maya · trash', false)
+    useSession.getState().attempt('late-whose', 'Maya', false)
     useSession.getState().addNote('reads the meter first')
     useSession.getState().addNote('   ')
     expect(useSession.getState().attempts).toEqual([
-      { quizId: 'late-whose', answer: 'Maya · trash', correct: false, atMs: 3000 },
+      { quizId: 'late-whose', answer: 'Maya', correct: false, atMs: 3000 },
     ])
     expect(useSession.getState().notes).toEqual([{ atMs: 3000, taskId: 'T1', text: 'reads the meter first' }])
   })
@@ -108,7 +108,7 @@ describe('useSession', () => {
     useStory.getState().begin()
     useSession.getState().assist()
     expect(useSession.getState().assisted).toEqual(['T1'])
-    for (const id of ['c1-late', 'c1-today', 'c1-overall']) useStory.getState().cross(id)
+    for (const id of ['c1-late', 'c1-whose', 'c1-today', 'c1-overall']) useStory.getState().cross(id)
     expect(useSession.getState().tracker.summaries()[0].outcome).toBe('assisted')
   })
 

@@ -26,11 +26,19 @@ describe('checkAnswer', () => {
     expect(checkAnswer(reminder, '   ')).toBeNull()
   })
 
+  it('takes the late chore by name, typos included', () => {
+    const q = QUIZZES['late-what']
+    expect(checkAnswer(q, 'the bathroom')).toBe(true)
+    expect(checkAnswer(q, 'cleaning the toilet')).toBe(true)
+    expect(checkAnswer(q, 'bathrom')).toBe(true)
+    expect(checkAnswer(q, 'trash')).toBe(false)
+  })
+
   it('matches multiple-choice options exactly', () => {
     const q = QUIZZES['late-whose']
-    expect(checkAnswer(q, 'Sam · bathroom')).toBe(true)
-    expect(checkAnswer(q, 'sam · bathroom')).toBe(false)
-    expect(checkAnswer(q, 'Maya · trash')).toBe(false)
+    expect(checkAnswer(q, 'Sam')).toBe(true)
+    expect(checkAnswer(q, 'sam')).toBe(false)
+    expect(checkAnswer(q, 'Maya')).toBe(false)
     expect(checkAnswer(q, '')).toBeNull()
   })
 

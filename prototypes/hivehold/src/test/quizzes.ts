@@ -21,13 +21,21 @@ const hiveTrend = (): string => {
 }
 
 export const QUIZZES: Record<string, Quiz> = {
+  'late-what': {
+    id: 'late-what',
+    taskId: 'T1',
+    question: "what's running late?",
+    kind: 'short',
+    keywords: ['bathroom', 'washroom', 'restroom', 'toilet', 'shower', 'bath', 'tub'],
+    correctLabel: 'clean bathroom',
+  },
   'late-whose': {
     id: 'late-whose',
     taskId: 'T1',
-    question: "what's running late, and whose is it?",
+    question: 'whose chore is running late?',
     kind: 'mc',
-    options: ['Sam · bathroom', 'Maya · trash', 'Jordan · counters', 'nothing is late'],
-    correct: 'Sam · bathroom',
+    options: ['Maya', 'Jordan', 'Sam', 'Priya'],
+    correct: 'Sam',
   },
   'today-mine': {
     id: 'today-mine',

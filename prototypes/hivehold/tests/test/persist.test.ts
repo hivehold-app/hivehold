@@ -49,6 +49,7 @@ describe('session persistence (Review Focus 3)', () => {
     useSession.getState().start(META)
     useStory.getState().begin()
     useStory.getState().cross('c1-late')
+    useStory.getState().cross('c1-whose')
     useStory.getState().cross('c1-today')
     useStory.getState().cross('c1-overall')
     vi.advanceTimersByTime(2000) // the page flip

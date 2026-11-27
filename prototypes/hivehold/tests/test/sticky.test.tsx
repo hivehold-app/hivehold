@@ -28,22 +28,22 @@ describe('StickyQuiz', () => {
       <StickyQuiz quiz={QUIZZES['late-whose']} onAttempt={onAttempt} onCorrect={onCorrect} />,
     )
 
-    await user.click(screen.getByRole('radio', { name: 'Maya · trash' }))
+    await user.click(screen.getByRole('radio', { name: 'Maya' }))
     await user.click(screen.getByRole('button', { name: "that's it" }))
 
-    expect(onAttempt).toHaveBeenCalledWith('Maya · trash', false)
+    expect(onAttempt).toHaveBeenCalledWith('Maya', false)
     const note = await screen.findByTestId('retry-note')
     expect(RETRY_LINES).toContain(note.textContent)
     // Spec §5.5: handwriting is never smaller than 22 px.
     expect(note.className).toContain('text-[22px]')
-    expect(screen.getByRole('radio', { name: 'Maya · trash' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'Maya' })).toBeDisabled()
     expect(container.textContent?.toLowerCase()).not.toContain('wrong')
     expect(onCorrect).not.toHaveBeenCalled()
 
-    await user.click(screen.getByRole('radio', { name: 'Sam · bathroom' }))
+    await user.click(screen.getByRole('radio', { name: 'Sam' }))
     await user.click(screen.getByRole('button', { name: "that's it" }))
 
-    expect(onAttempt).toHaveBeenLastCalledWith('Sam · bathroom', true)
+    expect(onAttempt).toHaveBeenLastCalledWith('Sam', true)
     await waitFor(() => expect(onCorrect).toHaveBeenCalledTimes(1))
   })
 
@@ -81,13 +81,17 @@ describe('TestItem', () => {
     act(() => useStory.getState().begin())
     render(<Notepad renderItem={TestItem} />)
 
-    expect(screen.getAllByTestId('quiz-marker')).toHaveLength(3)
+    expect(screen.getAllByTestId('quiz-marker')).toHaveLength(4)
     expect(screen.getAllByTestId('sticky')).toHaveLength(1)
-    expect(screen.getByTestId('sticky')).toHaveTextContent("what's running late, and whose is it?")
+    expect(screen.getByTestId('sticky')).toHaveTextContent("what's running late?")
 
-    await user.click(screen.getByRole('radio', { name: 'Sam · bathroom' }))
-    await user.click(screen.getByRole('button', { name: "that's it" }))
+    await user.type(screen.getByRole('textbox'), 'the bathroom{Enter}')
     await waitFor(() => expect(useStory.getState().crossed['c1-late']).toBe('done'))
+    await waitFor(() => expect(screen.getByTestId('sticky')).toHaveTextContent('whose chore is running late?'))
+
+    await user.click(screen.getByRole('radio', { name: 'Sam' }))
+    await user.click(screen.getByRole('button', { name: "that's it" }))
+    await waitFor(() => expect(useStory.getState().crossed['c1-whose']).toBe('done'))
     await waitFor(() => expect(screen.getByTestId('sticky')).toHaveTextContent("what's on your plate today?"))
   })
 

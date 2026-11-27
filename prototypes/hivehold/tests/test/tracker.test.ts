@@ -164,7 +164,7 @@ describe('createTracker', () => {
     const tr = createTracker()
     tr.handle(started('ch1'), 0, 'home')
     tr.markAssisted(500)
-    for (const id of ['c1-late', 'c1-today', 'c1-overall']) tr.handle(crossed(id, 'T1'), 1000, 'home')
+    for (const id of ['c1-late', 'c1-whose', 'c1-today', 'c1-overall']) tr.handle(crossed(id, 'T1'), 1000, 'home')
     expect(summary(tr, 'T1').outcome).toBe('assisted')
     expect(summary(tr, 'T3').outcome).toBe('incomplete')
   })

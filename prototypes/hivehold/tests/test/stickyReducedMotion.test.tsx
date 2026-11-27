@@ -34,7 +34,7 @@ describe('StickyQuiz under reduced motion', () => {
         <StickyQuiz quiz={QUIZZES['late-whose']} onAttempt={() => {}} onCorrect={onCorrect} />
       </MotionConfig>,
     )
-    await user.click(screen.getByRole('radio', { name: 'Sam · bathroom' }))
+    await user.click(screen.getByRole('radio', { name: 'Sam' }))
     await user.click(screen.getByRole('button', { name: "that's it" }))
     await waitFor(() => expect(onCorrect).toHaveBeenCalledTimes(1))
   })

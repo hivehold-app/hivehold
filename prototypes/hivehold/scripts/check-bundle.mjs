@@ -14,7 +14,7 @@ const manifest = JSON.parse(readFileSync(join(DIST, '.vite/manifest.json'), 'utf
 // so they legitimately ship in the shared chunk.
 const FORBIDDEN = [
   '__HIVEHOLD_TEST_LAYER__', // marker.ts
-  'Jordan · counters', // quizzes.ts
+  'washroom', // quizzes.ts
   'have another look', // quizzes.ts
   'wrapup', // session.ts (and TestApp.tsx, which has no literal of its own)
   '[^a-z]+', // checkAnswer.ts

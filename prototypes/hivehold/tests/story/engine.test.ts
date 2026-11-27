@@ -31,8 +31,8 @@ describe('resolveItems', () => {
   it('turns ch1 quizzes into action items in present mode and keeps them in test mode', () => {
     const present = resolveItems(CHAPTERS[0], 'present')
     const test = resolveItems(CHAPTERS[0], 'test')
-    expect(present.map((i) => i.kind)).toEqual(['action', 'action', 'action'])
-    expect(test.map((i) => i.kind)).toEqual(['quiz', 'quiz', 'quiz'])
+    expect(present.map((i) => i.kind)).toEqual(['action', 'action', 'action', 'action'])
+    expect(test.map((i) => i.kind)).toEqual(['quiz', 'quiz', 'quiz', 'quiz'])
     expect(present.map((i) => [i.id, i.text])).toEqual(test.map((i) => [i.id, i.text]))
   })
 
@@ -127,6 +127,7 @@ describe('story engine', () => {
     story().begin()
     useApp.getState().logChore('trash', 'home')
     openChore('bathroom')
+    emit({ type: 'screen.opened', screen: 'hive', via: 'tab' })
     openChore('trash')
     emit({ type: 'ui.tap', target: 'home.meter', screen: 'home' })
     vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
@@ -179,6 +180,7 @@ describe('story engine', () => {
     story().init('present')
     story().begin()
     openChore('bathroom')
+    emit({ type: 'screen.opened', screen: 'hive', via: 'tab' })
     openChore('trash')
     emit({ type: 'ui.tap', target: 'home.meter', screen: 'home' })
     expect(story().phase).toBe('chapter')

@@ -99,13 +99,12 @@ describe('TestApp', () => {
   it('records sticky answers in the session', async () => {
     const user = await startAs('P99')
     await user.click(screen.getByRole('button', { name: 'open the notebook' }))
-    await user.click(screen.getByRole('radio', { name: 'Maya · trash' }))
-    await user.click(screen.getByRole('button', { name: "that's it" }))
-    await user.click(screen.getByRole('radio', { name: 'Sam · bathroom' }))
-    await user.click(screen.getByRole('button', { name: "that's it" }))
+    await user.type(screen.getByRole('textbox'), 'the kitchen{Enter}')
+    await user.clear(screen.getByRole('textbox'))
+    await user.type(screen.getByRole('textbox'), 'the bathroom{Enter}')
     expect(useSession.getState().attempts.map((a) => [a.quizId, a.answer, a.correct])).toEqual([
-      ['late-whose', 'Maya · trash', false],
-      ['late-whose', 'Sam · bathroom', true],
+      ['late-what', 'the kitchen', false],
+      ['late-what', 'the bathroom', true],
     ])
     await waitFor(() => expect(useStory.getState().crossed['c1-late']).toBe('done'))
   })

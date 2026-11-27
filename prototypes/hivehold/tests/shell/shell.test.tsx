@@ -10,7 +10,12 @@ import { sound } from '@/shell/sound'
 // canvas-confetti needs a real canvas.
 vi.mock('@/app/celebrate', () => ({ hexConfetti: vi.fn() }))
 
-const CH1 = ["what's running late, and whose is it?", "what's on your plate today?", "how's the house doing overall?"]
+const CH1 = [
+  "what's running late?",
+  'whose chore is running late?',
+  "what's on your plate today?",
+  "how's the house doing overall?",
+]
 const line = (text: string) => screen.getByText(text).closest('[data-note-line]')
 const openNotebook = () => userEvent.click(screen.getByRole('button', { name: 'open the notebook' }))
 
@@ -31,7 +36,7 @@ describe('Shell', () => {
     await openNotebook()
     expect(screen.getByText('Wednesday, 8:15 am')).toBeInTheDocument()
     expect(CH1.map(line).every(Boolean)).toBe(true)
-    expect(document.querySelectorAll('[data-note-line]')).toHaveLength(3)
+    expect(document.querySelectorAll('[data-note-line]')).toHaveLength(4)
   })
 
   it("crosses chapter 1's lines as their present-mode events arrive", async () => {
@@ -40,6 +45,7 @@ describe('Shell', () => {
     expect(line(CH1[0])).not.toHaveAttribute('data-crossed')
     act(() => {
       emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'bathroom' })
+      emit({ type: 'screen.opened', screen: 'hive', via: 'tab' })
       emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'trash' })
       emit({ type: 'ui.tap', target: 'home.meter', screen: 'home' })
     })
@@ -68,6 +74,7 @@ describe('Shell', () => {
     await openNotebook()
     expect(screen.getAllByTestId('custom').map((el) => el.textContent)).toEqual([
       'c1-late:open',
+      'c1-whose:open',
       'c1-today:open',
       'c1-overall:open',
     ])

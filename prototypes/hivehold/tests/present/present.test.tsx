@@ -10,7 +10,7 @@ import { useIdleReset } from '@/present/useIdleReset'
 // canvas-confetti needs a real canvas.
 vi.mock('@/app/celebrate', () => ({ hexConfetti: vi.fn() }))
 
-const LATE = "what's running late, and whose is it?"
+const LATE = "what's running late?"
 const TODAY = "what's on your plate today?"
 const line = (text: string) => screen.getByText(text).closest('[data-note-line]')
 const openNotebook = () => fireEvent.click(screen.getByRole('button', { name: 'open the notebook' }))
@@ -35,7 +35,7 @@ describe('PresentApp', () => {
   it('"stuck?" reveals the current item\'s hint', () => {
     render(<PresentApp />)
     openNotebook()
-    const hint = "Open the chore that's marked late to see whose it is."
+    const hint = "Find the chore that's marked late and open it."
     expect(screen.queryByText(hint)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'stuck?' }))
     expect(screen.getByText(hint)).toBeInTheDocument()
@@ -46,7 +46,7 @@ describe('PresentApp', () => {
     openNotebook()
     fireEvent.click(screen.getByRole('button', { name: 'stuck?' }))
     act(() => emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'bathroom' }))
-    expect(screen.getByText("Your own chores sit at the top — open tonight's one.")).toBeInTheDocument()
+    expect(screen.getByText("The hexagon tab lists every bee's chores — find whose one is marked late.")).toBeInTheDocument()
   })
 
   it('"start over" resets the story to the cover', () => {
@@ -71,7 +71,7 @@ describe('PresentApp', () => {
     fireEvent.click(screen.getByRole('button', { name: 'stuck?' }))
     fireEvent.click(screen.getByRole('button', { name: 'start over' }))
     openNotebook()
-    expect(screen.queryByText("Open the chore that's marked late to see whose it is.")).toBeNull()
+    expect(screen.queryByText("Find the chore that's marked late and open it.")).toBeNull()
     expect(screen.getByRole('button', { name: 'stuck?' })).toBeInTheDocument()
   })
 
