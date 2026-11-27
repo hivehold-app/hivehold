@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { motion, type PanInfo } from 'motion/react'
+import { PhoneScroll } from '../components/PhoneScroll'
 import { useApp } from '../store'
 import { Tappable } from '../track'
 import type { SheetId } from '../types'
@@ -62,7 +63,7 @@ export function Sheet({ id, title, subtitle, children }: { id: SheetId; title: s
             Cancel
           </Tappable>
         </header>
-        <div className="phone-scroll flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pb-2 pt-1">{children}</div>
+        <PhoneScroll contentClassName="flex flex-col gap-5 px-5 pb-2 pt-1">{children}</PhoneScroll>
       </motion.section>
     </div>
   )

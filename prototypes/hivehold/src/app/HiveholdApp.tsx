@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react'
 import { LockedBubble } from './components/LockedBubble'
+import { PhoneScroll } from './components/PhoneScroll'
 import { TabBar } from './components/TabBar'
 import { BannerStack } from './notifications/BannerStack'
 import { Buzz } from './screens/Buzz'
@@ -83,10 +84,12 @@ export function HiveholdApp() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                className="phone-scroll absolute inset-0 overflow-y-auto bg-paper pb-[128px] [--phone-scroll-end:120px]"
+                className="absolute inset-0 bg-paper"
                 style={{ zIndex: depth }}
               >
-                {renderScreen(top)}
+                <PhoneScroll className="h-full" contentClassName="pb-[128px]" endInset={120}>
+                  {renderScreen(top)}
+                </PhoneScroll>
               </motion.div>
             </AnimatePresence>
           </div>
