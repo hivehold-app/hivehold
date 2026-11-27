@@ -69,7 +69,7 @@ export function ChoreDetail({ choreId }: { choreId: string }) {
       <Tappable
         id="chore.back"
         onTap={() => useApp.getState().pop()}
-        className="-ml-2 flex items-center gap-0.5 self-start font-display text-[17px] font-medium text-ink"
+        className="-ml-2 -my-1 flex min-h-[44px] items-center gap-0.5 self-start rounded-xl px-2 py-2 font-display text-[17px] font-medium text-ink"
       >
         <CaretLeft size={22} weight="bold" aria-hidden="true" />
         Back

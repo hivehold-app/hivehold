@@ -28,7 +28,7 @@ export function Calendar() {
               locked
               as="div"
               className={`flex min-h-[112px] flex-1 flex-col items-center gap-1.5 rounded-2xl border-2 py-2 ${
-                on ? 'border-ink bg-honey shadow-[0_3px_0_var(--color-ink)]' : 'border-ink/20 bg-white'
+                on ? 'border-ink bg-honey/80' : 'border-ink/20 bg-white/80'
               }`}
             >
               <span aria-current={on ? 'date' : undefined} className="font-display text-[14px] font-semibold text-ink">
@@ -39,13 +39,8 @@ export function Calendar() {
                 .map((c) => {
                   const p = person(c.owner)
                   return (
-                    <span
-                      key={c.id}
-                      title={`${p.name}: ${c.name}`}
-                      className="flex h-[20px] w-[20px] items-center justify-center rounded-full border border-ink font-display text-[11px] font-semibold text-white"
-                      style={{ backgroundColor: p.color }}
-                    >
-                      {p.initial}
+                    <span key={c.id} title={`${p.name}: ${c.name}`}>
+                      <HexAvatar person={p} size={22} />
                     </span>
                   )
                 })}
@@ -64,7 +59,7 @@ export function Calendar() {
                 <Tappable
                   id={`calendar.chore.${c.id}`}
                   locked
-                  className="flex w-full items-center gap-3 rounded-2xl border-2 border-ink bg-white px-3 py-2.5 text-left"
+                  className="flex w-full items-center gap-3 rounded-2xl border-2 border-ink/20 bg-white/85 px-3 py-2.5 text-left"
                 >
                   <HexAvatar person={p} size={30} />
                   <span className="flex min-w-0 flex-1 flex-col">

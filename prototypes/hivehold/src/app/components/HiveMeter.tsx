@@ -97,17 +97,16 @@ export function HiveMeter({ health, start, id }: { health: number; start: number
     <div className="relative">
       <Tappable
         id={id}
-        as="div"
         onTap={toggleExplainer}
-        className="relative flex cursor-pointer items-center gap-4 rounded-3xl border-2 border-ink bg-white p-3 pr-4 shadow-[0_3px_0_var(--color-ink)]"
+        className="relative flex w-full cursor-pointer items-center gap-4 rounded-3xl border-2 border-ink bg-white p-3 pr-4 text-left shadow-[0_3px_0_var(--color-ink)]"
       >
         <Honeycomb health={health} />
-        <div className="flex flex-col items-start gap-1">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
           <span className="font-display text-[34px] font-semibold leading-none text-ink">{Math.round(health)}%</span>
           <span className="font-display text-[17px] font-medium text-ink">{healthBand(health)}</span>
           {delta !== 0 && (
             <span
-              className={`rounded-full px-2 py-0.5 font-body text-[13px] font-bold text-white ${delta > 0 ? 'bg-done' : 'bg-late'}`}
+              className={`whitespace-nowrap rounded-full px-2.5 py-0.5 font-body text-[13px] font-bold text-white ${delta > 0 ? 'bg-done' : 'bg-late'}`}
             >
               {`${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} since Wed morning`}
             </span>

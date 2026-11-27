@@ -42,17 +42,23 @@ export function Shell({
         <aside className="w-full max-w-[420px] shrink-0 min-[800px]:my-auto min-[800px]:-ml-6 min-[800px]:w-[300px] min-[1100px]:ml-0 min-[1100px]:flex min-[1100px]:w-auto min-[1100px]:max-w-none min-[1100px]:flex-1 min-[1100px]:basis-0 min-[1100px]:justify-end min-[1100px]:pr-[2.5vw]">
           <div className="min-[1100px]:w-[clamp(300px,30vw,360px)]">
             <div
-              className={`max-[799px]:-mx-1 max-[799px]:pt-1 ${
+              className={`relative max-[799px]:-mx-1 max-[799px]:pt-1 ${
                 drawerOpen ? '' : 'max-[799px]:max-h-[150px] max-[799px]:overflow-hidden'
               }`}
             >
               <Notepad renderItem={renderItem} ending={ending} />
+              {!drawerOpen && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-paper to-transparent min-[800px]:hidden"
+                />
+              )}
             </div>
             <button
               type="button"
               onClick={() => setDrawerOpen((o) => !o)}
               aria-expanded={drawerOpen}
-              className="mx-auto mt-6 block rounded-b-xl bg-paper px-5 pb-1 font-hand text-[22px] text-graphite shadow min-[800px]:hidden"
+              className="mx-auto mt-0 block rounded-b-xl bg-paper px-5 pb-1 font-hand text-[22px] text-graphite shadow min-[800px]:hidden"
             >
               {drawerOpen ? 'fold the notes up' : 'read the notes'}
             </button>
