@@ -121,8 +121,8 @@ export const useSession = create<SessionState & SessionActions>()((set, get) => 
     },
 
     // Crosses the current task's open items as skipped; another task running
-    // alongside it (A1 with T2) keeps going. Item order lets the bins unblock
-    // the reminder quiz after it.
+    // alongside it (A1 with T2) keeps going. Item order lets the reminder quiz
+    // unblock the bins line after it.
     skip() {
       const id = get().tracker.markSkipped(now())
       if (!id) return

@@ -243,7 +243,6 @@ Notepad text minimum 22 px (Caveat runs small). App body 15–17 pt.
 | Dishes (weeknights) | Jordan | Thu | upcoming |
 | Clean out fridge | Priya | Sat | upcoming (Priya away until Thu) |
 | Mop kitchen floor | Sam | Sun | upcoming |
-| Recycling sort | Priya | Sun | upcoming |
 
 Hive-health deltas: logging on time +6, swap accepted +2 (coverage), new chore added +0. Story values after each chapter are deterministic (68 → 74 → 76). The meter shows a small delta chip against the story's opening ("▲ 8 since Wed morning") so a trend is readable.
 
@@ -257,18 +256,18 @@ Notepad copy below is final-draft; the builder may polish wording but must keep 
 
 **Chapter 1 — "Wednesday, 8:15 am" — T1 Initial understanding (RQ1, Req A)**
 Situation: *"First coffee. Get a feel for the hive."*
-- *what's running late, and whose is it?* — quiz (MC: Sam · bathroom ✓ / Maya · trash / Jordan · counters / nothing is late). Present alt: action — open the overdue chore's detail.
-- *what's on your plate today?* — quiz (MC: take out trash ✓ / vacuum / clean bathroom / nothing). Present alt: action — open the trash chore's detail.
+- *which household chore is overdue?* then *whose chore is overdue?* — quizzes (short answer: bathroom ✓; MC: Maya / Jordan / Sam ✓ / Priya). "Overdue", not "running late", which reads as being late for something. Present alt: action — open the overdue chore's detail.
+- *which of your chores is due today?* — quiz (MC: take out trash ✓ / vacuum / clean bathroom / nothing). Present alt: action — open the trash chore's detail.
 - *how's the house doing overall?* — quiz (MC: thriving / **doing okay (Buzzing)** ✓ / struggling / can't tell). Present alt: action — tap the hive meter (opens a small explainer bubble from the Queen).
 On-path: Home screen, Home chore rows, hive meter. Optimal taps: 0 (readable from Home).
 
 **Chapter 2 — "Wednesday, 6:40 pm" — A1 Add a chore + T2 Reminder (RQ2, Req B)**
 Situation: *"Priya texted — the plants are thirsty and she's still away."*
 - *put the plants on someone's list for tomorrow* — action: `chore.added` with a name containing "plant" (or chosen suggestion chip "Water plants") for Thu. (Task **A1**.) No plants chore exists in the seed, so there's nothing to edit instead.
-- *deal with the bins* — action: `chore.logged {choreId: trash}` from any source. (Task **T2**.) **Hidden until the banner first shows**, then written onto the page with a handwriting animation. Until then the trash row's check-off on Home is enabled but this item isn't on the pad, so T2 always starts from the reminder.
+- *what chore does the notification want you to do?* — quiz (Test only, short answer, accepted if it mentions trash/bins/garbage/recycling), measuring Req B comprehension. It is **hidden until the banner first shows** (or the trash is logged), then written onto the page with a handwriting animation, so T2 always starts from the reminder.
+- *you've just taken the trash out. log it* — action: `chore.logged {choreId: trash}` from any source. (Task **T2**.) Hidden until the quiz is crossed so it can't give the answer away; a log made earlier crosses it as soon as it is. In Present mode, with no quizzes, it shows when the banner drops.
 - Scripted: 5 s after the add-chore sheet opens (or 20 s after chapter start if it hasn't), the **trash notification** drops in as an iOS banner over whatever is on screen: Queen Bee icon, "Hivehold · now", *"Bins night 🗑️ Pickup is tomorrow at 7 am. Log it once they're out."*, inline actions **Log it** · **Snooze 30 min** · **Ask to swap** (Ask to swap is locked in this chapter, with the standard locked response). Banner auto-collapses to a stacked notification on the lock-screen-style top edge after 8 s and re-drops every 30 s until handled (like Chorus "repeats until logged"). Snooze re-drops once after 20 s.
 - Logging (from banner or Home) plays: checkbox → hex fill, "+6" honey drips into the meter (68 → 74), Maya's streak 6 → 7 pop, Queen Bee proud: "On time. The hive hums."
-- Then quiz (Test only, `after` the bins item): *what did the reminder want from you?* — short answer, accepted if it mentions trash/bins/garbage/recycling (case-insensitive keyword match), measures Req B comprehension.
 On-path A1: Home "+" (or Hive "+"), add-chore sheet fields, Save. Optimal taps: 4 (+ → "Water plants" chip → Thu chip → Save) — assignee defaults to Maya; changing it is optional.
 On-path T2: banner, banner actions, Home trash row. Optimal taps: 1 (banner **Log it**). Record `timeToFirstReactMs` = banner shown → first tap on banner or trash row; record `logSource`.
 

@@ -7,6 +7,9 @@ const openedChore = (choreId: string) => (e: BusEvent) =>
   e.type === 'screen.opened' && e.screen === 'chore' && e.choreId === choreId
 
 const choreById = (app: AppState, id: string) => app.chores.find((c) => c.id === id)
+// Logging the trash before the banner ever drops stops the reminder, so it reveals too.
+const reminderArrived = (e: BusEvent) =>
+  (e.type === 'notification.shown' && e.id === 'trash') || (e.type === 'chore.logged' && e.choreId === 'trash')
 const vacuumIsJordans = (app: AppState) => choreById(app, 'vacuum')?.owner === 'jordan'
 
 // The four notepad pages (spec §6.2). Copy stays label-free: no app button names.
@@ -23,7 +26,7 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'quiz',
         id: 'c1-late',
-        text: "what's running late?",
+        text: 'which household chore is overdue?',
         taskId: 'T1',
         quizId: 'late-what',
         presentAlt: { done: openedChore('bathroom'), hint: "Find the chore that's marked late and open it." },
@@ -31,7 +34,7 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'quiz',
         id: 'c1-whose',
-        text: 'whose chore is running late?',
+        text: 'whose chore is overdue?',
         taskId: 'T1',
         quizId: 'late-whose',
         presentAlt: {
@@ -42,7 +45,7 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'quiz',
         id: 'c1-today',
-        text: "what's on your plate today?",
+        text: 'which of your chores is due today?',
         taskId: 'T1',
         quizId: 'today-mine',
         presentAlt: { done: openedChore('trash'), hint: "Your own chores sit at the top — open tonight's one." },
@@ -79,23 +82,28 @@ export const CHAPTERS: Chapter[] = [
         done: (e) => e.type === 'chore.added' && /plant/i.test(e.name) && e.day === 'Thu',
         satisfied: (app) => app.chores.some((c) => /plant/i.test(c.name) && c.day === 'Thu'),
       },
+      // T2 asks about the reminder first, then has Maya log it. The quiz waits
+      // for the banner; the log line waits for the quiz so it can't give the
+      // answer away. Logging early still counts once the quiz is done.
+      {
+        kind: 'quiz',
+        id: 'c2-chore',
+        text: 'what chore does the notification want you to do?',
+        taskId: 'T2',
+        quizId: 'reminder-meaning',
+        hiddenUntil: reminderArrived,
+      },
       {
         kind: 'action',
         id: 'c2-bins',
-        text: 'deal with the bins',
+        text: "you've just taken the trash out. log it",
         taskId: 'T2',
-        hint: 'Answer the reminder, or tick the bins off on the first screen.',
+        hint: 'Answer the reminder, or tick the trash off on the first screen.',
         done: (e) => e.type === 'chore.logged' && e.choreId === 'trash',
-        hiddenUntil: (e) => e.type === 'notification.shown' && e.id === 'trash',
+        hiddenUntil: reminderArrived,
+        after: 'c2-chore',
+        hiddenWhileBlocked: true,
         satisfied: (app) => !!choreById(app, 'trash')?.doneAt,
-      },
-      {
-        kind: 'quiz',
-        id: 'c2-reminder',
-        text: 'what did the reminder want from you?',
-        taskId: 'T2',
-        quizId: 'reminder-meaning',
-        after: 'c2-bins',
       },
     ],
   },

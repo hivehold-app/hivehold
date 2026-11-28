@@ -29,7 +29,7 @@ export type StoryActions = {
 // text unless the alt overrides the text), or is dropped.
 export function resolveItems(ch: Chapter, mode: Mode): Item[] {
   if (mode === 'test') return ch.items
-  return ch.items.flatMap((item): Item[] => {
+  const items = ch.items.flatMap((item): Item[] => {
     if (item.kind === 'action') return [item]
     if (!item.presentAlt) return []
     const { text, ...alt } = item.presentAlt
@@ -37,13 +37,22 @@ export function resolveItems(ch: Chapter, mode: Mode): Item[] {
     if (item.after) action.after = item.after
     return [action]
   })
+  // An item that followed a dropped quiz would stay blocked forever.
+  const ids = new Set(items.map((i) => i.id))
+  return items.map((item) => {
+    if (!item.after || ids.has(item.after)) return item
+    const copy = { ...item }
+    delete copy.after
+    return copy
+  })
 }
 
 // An item also stays hidden while the item it follows is, so a follow-up line
 // can't give away a reminder that hasn't arrived yet. `seen` stops an `after`
 // cycle (a chapter with one could never finish anyway) from recursing forever.
 function isHidden(item: Item, s: StoryState, seen = new Set<string>()): boolean {
-  if (item.kind === 'action' && item.hiddenUntil && !s.revealed[item.id]) return true
+  if (item.hiddenUntil && !s.revealed[item.id]) return true
+  if (item.kind === 'action' && item.hiddenWhileBlocked && item.after && !s.crossed[item.after]) return true
   if (!item.after || seen.has(item.id)) return false
   seen.add(item.id)
   const target = s.items.find((i) => i.id === item.after)
@@ -117,11 +126,21 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
   const markCrossed = (item: Item, how: 'done' | 'skipped'): void => {
     set({ crossed: { ...get().crossed, [item.id]: how } })
     emit({ type: 'story.itemCrossed', itemId: item.id, taskId: item.taskId, how })
+    // A goal met while its item was still blocked (the trash logged before the
+    // reminder quiz was answered) crosses as soon as it unblocks.
+    const app = useApp.getState()
+    for (const next of get().items) {
+      if (next.kind !== 'action' || next.after !== item.id || !next.satisfied || get().crossed[next.id]) continue
+      if (!next.satisfied(app)) continue
+      if (isHidden(next, get())) reveal(next.id)
+      markCrossed(next, 'done')
+    }
     const s = get()
     if (s.items.every((i) => s.crossed[i.id])) scheduleFlip()
   }
 
   const scheduleFlip = (): void => {
+    if (flipTimer) return // an unblocked item's crossing already scheduled it
     flipTimer = setTimeout(() => {
       set({ phase: 'flipping' })
       flipTimer = setTimeout(() => {
@@ -146,12 +165,13 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
     if (e.type.startsWith('story.') || get().phase !== 'chapter') return
     for (const item of get().items) {
       const s = get()
-      if (item.kind !== 'action' || s.crossed[item.id] || isBlocked(item, s)) continue
+      if (s.crossed[item.id]) continue
       // A hidden item whose goal is met first is revealed and crossed at once.
-      if (item.done(e)) {
+      if (item.kind === 'action' && !isBlocked(item, s) && item.done(e)) {
         if (isHidden(item, s)) reveal(item.id)
         markCrossed(item, 'done')
-      } else if (isHidden(item, s) && item.hiddenUntil?.(e)) {
+      } else if (item.hiddenUntil && !s.revealed[item.id] && item.hiddenUntil(e)) {
+        // Blocked items reveal too, so they show the moment they unblock.
         reveal(item.id)
       }
     }

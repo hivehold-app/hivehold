@@ -24,7 +24,7 @@ export const QUIZZES: Record<string, Quiz> = {
   'late-what': {
     id: 'late-what',
     taskId: 'T1',
-    question: "what's running late?",
+    question: 'which household chore is overdue?',
     kind: 'short',
     keywords: ['bathroom', 'washroom', 'restroom', 'toilet', 'shower', 'bath', 'tub'],
     correctLabel: 'clean bathroom',
@@ -32,7 +32,7 @@ export const QUIZZES: Record<string, Quiz> = {
   'late-whose': {
     id: 'late-whose',
     taskId: 'T1',
-    question: 'whose chore is running late?',
+    question: 'whose chore is overdue?',
     kind: 'mc',
     options: ['Maya', 'Jordan', 'Sam', 'Priya'],
     correct: 'Sam',
@@ -40,7 +40,7 @@ export const QUIZZES: Record<string, Quiz> = {
   'today-mine': {
     id: 'today-mine',
     taskId: 'T1',
-    question: "what's on your plate today?",
+    question: 'which of your chores is due today?',
     kind: 'mc',
     options: ['take out trash', 'vacuum', 'clean bathroom', 'nothing'],
     correct: 'take out trash',
@@ -56,7 +56,7 @@ export const QUIZZES: Record<string, Quiz> = {
   'reminder-meaning': {
     id: 'reminder-meaning',
     taskId: 'T2',
-    question: 'what did the reminder want from you?',
+    question: 'what chore does the notification want you to do?',
     kind: 'short',
     keywords: ['trash', 'bins', 'bin', 'garbage', 'recycling', 'rubbish'],
     correctLabel: 'take out the trash',

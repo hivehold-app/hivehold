@@ -10,8 +10,8 @@ import { useIdleReset } from '@/present/useIdleReset'
 // canvas-confetti needs a real canvas.
 vi.mock('@/app/celebrate', () => ({ hexConfetti: vi.fn() }))
 
-const LATE = "what's running late?"
-const TODAY = "what's on your plate today?"
+const LATE = 'which household chore is overdue?'
+const TODAY = 'which of your chores is due today?'
 const line = (text: string) => screen.getByText(text).closest('[data-note-line]')
 const openNotebook = () => fireEvent.click(screen.getByRole('button', { name: 'open the notebook' }))
 

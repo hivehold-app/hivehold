@@ -21,7 +21,7 @@ const summary = (tr: Tracker, id: TaskId): TaskSummary => tr.summaries().find((s
 const crossCh2 = (tr: Tracker, t: number) => {
   tr.handle(crossed('c2-plants', 'A1'), t, 'home')
   tr.handle(crossed('c2-bins', 'T2'), t + 100, 'home')
-  tr.handle(crossed('c2-reminder', 'T2'), t + 200, 'home')
+  tr.handle(crossed('c2-chore', 'T2'), t + 200, 'home')
   tr.handle(ended('ch2'), t + 300, 'home')
 }
 
@@ -91,7 +91,7 @@ describe('createTracker', () => {
     tr.handle(trashShown, 1000, 'home')
     expect(tr.markSkipped(1050)).toBe('T2')
     tr.handle(crossed('c2-bins', 'T2', 'skipped'), 1100, 'home')
-    tr.handle(crossed('c2-reminder', 'T2', 'skipped'), 1100, 'home')
+    tr.handle(crossed('c2-chore', 'T2', 'skipped'), 1100, 'home')
     expect(tr.currentTask()).toBe('A1')
     expect(summary(tr, 'A1').outcome).toBe('incomplete')
     tr.handle(crossed('c2-plants', 'A1'), 5000, 'home')
@@ -113,7 +113,7 @@ describe('createTracker', () => {
       const tr = setUp()
       expect(tr.currentTask()).toBe('T2')
       expect(tr.markSkipped(4800)).toBe('T2')
-      tr.handle(crossed('c2-reminder', 'T2', 'skipped'), 5000, 'home')
+      tr.handle(crossed('c2-chore', 'T2', 'skipped'), 5000, 'home')
       tr.handle(ended('ch2'), 5100, 'home')
       const t2 = summary(tr, 'T2')
       expect(t2).toMatchObject({ startedAtMs: 2000, timeMs: 0, outcome: 'skipped' })
@@ -124,7 +124,7 @@ describe('createTracker', () => {
     it('lets the facilitator assist the unstarted T2', () => {
       const tr = setUp()
       tr.markAssisted(4500)
-      tr.handle(crossed('c2-reminder', 'T2'), 5000, 'home')
+      tr.handle(crossed('c2-chore', 'T2'), 5000, 'home')
       tr.handle(ended('ch2'), 5100, 'home')
       expect(summary(tr, 'T2')).toMatchObject({ timeMs: 0, outcome: 'assisted' })
       expect(summary(tr, 'A1').outcome).toBe('completed')
@@ -145,7 +145,7 @@ describe('createTracker', () => {
       expect(tr.currentTask()).toBe('T2')
       expect(tr.markSkipped(6000)).toBe('T2')
       tr.handle(crossed('c2-bins', 'T2', 'skipped'), 6000, 'home')
-      tr.handle(crossed('c2-reminder', 'T2', 'skipped'), 6000, 'home')
+      tr.handle(crossed('c2-chore', 'T2', 'skipped'), 6000, 'home')
       expect(summary(tr, 'T2')).toMatchObject({ startedAtMs: 6000, endedAtMs: 6000, timeMs: 0, outcome: 'skipped' })
     })
 
@@ -155,7 +155,7 @@ describe('createTracker', () => {
       expect(summary(tr, 'T2').startedAtMs).toBe(6000)
       tr.handle({ type: 'chore.logged', choreId: 'trash', source: 'home', onTime: true }, 9000, 'home')
       tr.handle(crossed('c2-bins', 'T2'), 9000, 'home')
-      tr.handle(crossed('c2-reminder', 'T2'), 12000, 'home')
+      tr.handle(crossed('c2-chore', 'T2'), 12000, 'home')
       expect(summary(tr, 'T2')).toMatchObject({ startedAtMs: 6000, timeMs: 6000, outcome: 'assisted' })
     })
   })

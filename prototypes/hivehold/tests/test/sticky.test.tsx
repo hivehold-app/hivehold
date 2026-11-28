@@ -83,25 +83,25 @@ describe('TestItem', () => {
 
     expect(screen.getAllByTestId('quiz-marker')).toHaveLength(4)
     expect(screen.getAllByTestId('sticky')).toHaveLength(1)
-    expect(screen.getByTestId('sticky')).toHaveTextContent("what's running late?")
+    expect(screen.getByTestId('sticky')).toHaveTextContent('which household chore is overdue?')
 
     await user.type(screen.getByRole('textbox'), 'the bathroom{Enter}')
     await waitFor(() => expect(useStory.getState().crossed['c1-late']).toBe('done'))
-    await waitFor(() => expect(screen.getByTestId('sticky')).toHaveTextContent('whose chore is running late?'))
+    await waitFor(() => expect(screen.getByTestId('sticky')).toHaveTextContent('whose chore is overdue?'))
 
     await user.click(screen.getByRole('radio', { name: 'Sam' }))
     await user.click(screen.getByRole('button', { name: "that's it" }))
     await waitFor(() => expect(useStory.getState().crossed['c1-whose']).toBe('done'))
-    await waitFor(() => expect(screen.getByTestId('sticky')).toHaveTextContent("what's on your plate today?"))
+    await waitFor(() => expect(screen.getByTestId('sticky')).toHaveTextContent('which of your chores is due today?'))
   })
 
-  it('keeps the sticky off a blocked quiz', () => {
+  it('keeps the sticky off a hidden quiz', () => {
     act(() => useStory.getState().jumpTo(1))
     render(<Notepad renderItem={TestItem} />)
-    // Until the reminder shows, the quiz that follows the bins stays off the page.
+    // Until the reminder shows, its quiz stays off the page.
     expect(screen.queryByTestId('quiz-marker')).toBeNull()
     act(() => emit({ type: 'notification.shown', id: 'trash' }))
-    expect(screen.getByTestId('quiz-marker')).toBeInTheDocument()
-    expect(screen.queryByTestId('sticky')).toBeNull()
+    expect(screen.getAllByTestId('quiz-marker')).toHaveLength(1)
+    expect(screen.getByTestId('sticky')).toHaveTextContent('what chore does the notification want you to do?')
   })
 })

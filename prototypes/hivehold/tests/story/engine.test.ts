@@ -61,24 +61,34 @@ describe('story engine', () => {
     expect(events).toContainEqual({ type: 'story.itemCrossed', itemId: 'c1-late', taskId: 'T1', how: 'done' })
   })
 
-  it('keeps the bins item hidden until the trash banner first shows', () => {
+  it('keeps the reminder quiz hidden until the trash banner first shows', () => {
     story().init('test')
+    story().jumpTo(1)
+    expect(visibleIds()).not.toContain('c2-chore')
+    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    expect(trashShown()).toBe(1)
+    expect(visibleIds()).toContain('c2-chore')
+    expect(events).toContainEqual({ type: 'story.itemRevealed', itemId: 'c2-chore' })
+  })
+
+  it('keeps the log line hidden until the reminder quiz is crossed', () => {
+    story().init('test')
+    story().jumpTo(1)
+    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    expect(visibleIds()).not.toContain('c2-bins')
+    story().cross('c2-chore')
+    expect(visibleIds()).toContain('c2-bins')
+    expect(story().crossed['c2-bins']).toBeUndefined()
+  })
+
+  it('shows the log line in present mode once the banner drops', () => {
+    story().init('present')
     story().jumpTo(1)
     expect(visibleIds()).not.toContain('c2-bins')
     vi.advanceTimersByTime(REMINDER.fallbackMs)
-    expect(trashShown()).toBe(1)
     expect(visibleIds()).toContain('c2-bins')
-    expect(story().crossed['c2-bins']).toBeUndefined()
-    expect(events).toContainEqual({ type: 'story.itemRevealed', itemId: 'c2-bins' })
-  })
-
-  it('keeps the reminder quiz hidden while the bins item it follows is hidden', () => {
-    story().init('test')
-    story().jumpTo(1)
-    expect(visibleIds()).not.toContain('c2-reminder')
-    vi.advanceTimersByTime(REMINDER.fallbackMs)
-    expect(visibleIds()).toContain('c2-bins')
-    expect(visibleIds()).toContain('c2-reminder')
+    useApp.getState().logChore('trash', 'banner')
+    expect(story().crossed['c2-bins']).toBe('done')
   })
 
   it('dismisses the trash banner and stops the reminder when ch2 ends on a skip', () => {
@@ -87,8 +97,8 @@ describe('story engine', () => {
     vi.advanceTimersByTime(REMINDER.fallbackMs)
     expect(useApp.getState().notifications.map((n) => n.id)).toContain('trash')
     useApp.getState().addChore({ name: 'Water plants', day: 'Thu', owner: 'maya' })
+    story().cross('c2-chore', 'skipped')
     story().cross('c2-bins', 'skipped')
-    story().cross('c2-reminder', 'skipped')
     vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
     expect(story().index).toBe(2)
     expect(useApp.getState().notifications.map((n) => n.id)).not.toContain('trash')
@@ -107,17 +117,18 @@ describe('story engine', () => {
     expect(useApp.getState().queen.line).toMatch(/^Good evening, Maya!/)
   })
 
-  it('reveals and crosses bins when trash is logged before any banner', () => {
+  it('crosses bins once the quiz is done when trash was logged before any banner', () => {
     story().init('test')
     story().jumpTo(1)
     useApp.getState().logChore('trash', 'home')
-    expect(story().revealed['c2-bins']).toBe(true)
-    expect(story().crossed['c2-bins']).toBe('done')
-    expect(visibleIds()).toContain('c2-bins')
+    expect(visibleIds()).toContain('c2-chore')
+    expect(story().crossed['c2-bins']).toBeUndefined()
     vi.advanceTimersByTime(REMINDER.fallbackMs * 2)
     expect(trashShown()).toBe(0)
     useApp.getState().addChore({ name: 'Water plants', day: 'Thu', owner: 'maya' })
-    story().cross('c2-reminder')
+    story().cross('c2-chore')
+    expect(story().revealed['c2-bins']).toBe(true)
+    expect(story().crossed['c2-bins']).toBe('done')
     vi.advanceTimersByTime(FLIP_DELAY_MS + FLIP_MS)
     expect(story().index).toBe(2)
   })
@@ -158,22 +169,22 @@ describe('story engine', () => {
     expect(story().crossed).toEqual({ 'c3-cover': 'done' })
   })
 
-  it('ignores cross() on the reminder quiz until bins is crossed', () => {
+  it('ignores a banner log for the bins line until the quiz is crossed', () => {
     story().init('test')
     story().jumpTo(1)
-    story().cross('c2-reminder')
-    expect(story().crossed['c2-reminder']).toBeUndefined()
+    vi.advanceTimersByTime(REMINDER.fallbackMs)
     useApp.getState().logChore('trash', 'banner')
-    story().cross('c2-reminder')
-    expect(story().crossed['c2-reminder']).toBe('done')
+    expect(story().crossed['c2-bins']).toBeUndefined()
+    story().cross('c2-chore')
+    expect(story().crossed['c2-bins']).toBe('done')
   })
 
   it('skip crosses a hidden item, revealing it', () => {
     story().init('test')
     story().jumpTo(1)
-    story().cross('c2-bins', 'skipped')
-    expect(story().revealed['c2-bins']).toBe(true)
-    expect(story().crossed['c2-bins']).toBe('skipped')
+    story().cross('c2-chore', 'skipped')
+    expect(story().revealed['c2-chore']).toBe(true)
+    expect(story().crossed['c2-chore']).toBe('skipped')
   })
 
   it('advances to chapter 2 after the flip once every ch1 item is crossed', () => {
