@@ -11,9 +11,9 @@ import { sound } from '@/shell/sound'
 vi.mock('@/app/celebrate', () => ({ hexConfetti: vi.fn() }))
 
 const CH1 = [
-  "what's running late?",
-  'whose chore is running late?',
-  "what's on your plate today?",
+  'which household chore is overdue?',
+  'whose chore is overdue?',
+  'which of your chores is due today?',
   "how's the house doing overall?",
 ]
 const line = (text: string) => screen.getByText(text).closest('[data-note-line]')

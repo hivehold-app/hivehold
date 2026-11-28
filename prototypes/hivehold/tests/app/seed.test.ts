@@ -6,7 +6,7 @@ describe('seed', () => {
   it('starts the study household on Wednesday morning', () => {
     const s = seed()
     expect(s.people).toHaveLength(4)
-    expect(s.chores).toHaveLength(8)
+    expect(s.chores).toHaveLength(7)
     expect(s.health).toBe(68)
     expect(s.health).toBe(HEALTH_START)
     expect(s.clock).toEqual({ day: 'Wed', time: '8:15' })

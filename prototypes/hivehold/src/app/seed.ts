@@ -27,7 +27,6 @@ export function seed(): { people: Person[]; chores: Chore[]; health: number; clo
     { id: 'dishes', name: 'Dishes (weeknights)', owner: 'jordan', day: 'Thu' },
     { id: 'fridge', name: 'Clean out fridge', owner: 'priya', day: 'Sat' },
     { id: 'mop', name: 'Mop kitchen floor', owner: 'sam', day: 'Sun' },
-    { id: 'recycling', name: 'Recycling sort', owner: 'priya', day: 'Sun' },
   ]
 
   // Newest first, as the Logbook tab lists them.

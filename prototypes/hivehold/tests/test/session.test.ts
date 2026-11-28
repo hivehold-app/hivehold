@@ -97,7 +97,7 @@ describe('useSession', () => {
     useSession.getState().skip()
 
     const { crossed } = useStory.getState()
-    expect(crossed).toEqual({ 'c2-bins': 'skipped', 'c2-reminder': 'skipped' })
+    expect(crossed).toEqual({ 'c2-chore': 'skipped', 'c2-bins': 'skipped' })
     const summaries = useSession.getState().tracker.summaries()
     expect(summaries.find((t) => t.id === 'T2')?.outcome).toBe('skipped')
     expect(summaries.find((t) => t.id === 'A1')?.outcome).toBe('incomplete')

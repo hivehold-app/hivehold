@@ -13,6 +13,7 @@ export type ActionItem = {
   done: (e: BusEvent) => boolean
   hiddenUntil?: (e: BusEvent) => boolean
   after?: string // id of an item that must be crossed first
+  hiddenWhileBlocked?: boolean // stay off the pad until `after` is crossed, not just inert
   // Goal already met in app state at chapter start (e.g. done in an earlier chapter).
   satisfied?: (app: AppState) => boolean
 }
@@ -24,6 +25,7 @@ export type QuizItem = {
   text: string
   taskId: string
   quizId: string
+  hiddenUntil?: (e: BusEvent) => boolean
   after?: string
   presentAlt?: Omit<ActionItem, 'kind' | 'id' | 'text' | 'taskId'> & { text?: string }
 }

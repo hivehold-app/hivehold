@@ -78,7 +78,6 @@ const DONE_LABEL: Record<string, string> = {
   dishes: 'Did the dishes',
   fridge: 'Cleaned out the fridge',
   mop: 'Mopped the kitchen floor',
-  recycling: 'Sorted the recycling',
 }
 
 // Logbook style, e.g. { day: 'Wed', time: '18:40' } → "Wed 6:40 pm".

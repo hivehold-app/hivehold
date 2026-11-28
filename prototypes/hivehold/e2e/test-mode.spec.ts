@@ -60,19 +60,24 @@ test('test mode: optimal session exports a clean log', async ({ page }) => {
   await page.getByRole('button', { name: 'open the notebook' }).click()
 
   // Chapter 1 (T1): four quizzes.
-  await answer(page, "what's running late", { type: 'bathroom' })
-  await answer(page, 'whose chore is running late', { pick: 'Sam' })
-  await answer(page, "what's on your plate today", { pick: 'take out trash' })
+  await answer(page, 'which household chore is overdue', { type: 'bathroom' })
+  await answer(page, 'whose chore is overdue', { pick: 'Sam' })
+  await answer(page, 'which of your chores is due today', { pick: 'take out trash' })
   await answer(page, "how's the house doing overall", { pick: 'doing okay' })
 
-  // Chapter 2 (A1, T2): plants on Thursday, then the bins from the reminder.
+  // Chapter 2 (A1, T2): plants on Thursday, then the reminder quiz and the banner log.
   await expect(page.getByText('Wednesday, 6:40 pm')).toBeVisible()
   await tap(page, 'home.add')
   await tap(page, 'add.suggest.water-plants')
   await tap(page, 'add.day.Thu')
   await tap(page, 'add.save')
-  await page.locator('[data-tap="banner.trash.log"]').click({ timeout: 25_000 })
-  await answer(page, 'what did the reminder want from you', { type: 'bins' })
+  // The reminder quiz comes up with the banner (up to 20 s), before the log line.
+  await expect(page.getByTestId('sticky')).toHaveCount(1, { timeout: 25_000 })
+  await answer(page, 'what chore does the notification want you to do', { type: 'trash' })
+  // By now the banner may have collapsed to its pill; open it if so.
+  const pill = page.locator('[data-tap="banner.trash.open"]')
+  if (await pill.isVisible()) await pill.click()
+  await page.locator('[data-tap="banner.trash.log"]').click()
 
   // Chapter 3 (T3): Jordan covers the vacuuming.
   await expect(page.getByText('Wednesday, 9:05 pm')).toBeVisible()
