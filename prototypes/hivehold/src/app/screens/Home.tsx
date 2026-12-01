@@ -106,11 +106,19 @@ export function Home() {
         </Tappable>
         <span className="font-display text-[22px] font-semibold text-ink">Hivehold</span>
         <div className="flex items-center justify-self-end gap-1">
-          <div
-            title="Your streak"
-            className="flex items-center rounded-full border-2 border-ink bg-white px-2.5 py-1 shadow-[0_2px_0_var(--color-ink)]"
-          >
-            <StreakBadge streak={maya.streak} />
+          {/* Hover: light highlight now, a speech-bubble tag after a short delay. */}
+          <div className="group relative flex items-center rounded-full px-1.5 py-0.5 transition-colors hover:bg-honey/30">
+            <StreakBadge streak={maya.streak} large />
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute right-0 top-full z-20 mt-2.5 whitespace-nowrap rounded-2xl rounded-tr-sm border-2 border-ink bg-white px-3 py-1.5 font-body text-[14px] font-semibold text-ink opacity-0 shadow-[0_3px_0_var(--color-ink)] transition-opacity duration-200 group-hover:opacity-100 group-hover:delay-500"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -top-[7px] right-4 h-3 w-3 rotate-45 border-l-2 border-t-2 border-ink bg-white"
+              />
+              Great streak, keep it going!
+            </div>
           </div>
           <Tappable id="home.settings" locked className="flex h-11 w-11 items-center justify-center rounded-full">
             <span className="sr-only">Settings</span>
