@@ -53,12 +53,47 @@ describe('story engine', () => {
     expect(events).toContainEqual({ type: 'story.chapterStarted', chapterId: 'ch1' })
   })
 
-  it('crosses c1-late in present mode when the bathroom chore is opened', () => {
+  it('crosses c1-late and c1-whose in present mode when the bathroom chore is opened', () => {
     story().init('present')
     story().begin()
     openChore('bathroom')
-    expect(story().crossed).toEqual({ 'c1-late': 'done' })
+    expect(story().crossed).toEqual({ 'c1-late': 'done', 'c1-whose': 'done' })
     expect(events).toContainEqual({ type: 'story.itemCrossed', itemId: 'c1-late', taskId: 'T1', how: 'done' })
+  })
+
+  it('still crosses c1-whose from the Hive tab alone in present mode', () => {
+    story().init('present')
+    story().begin()
+    useApp.getState().selectTab('hive')
+    expect(story().crossed).toEqual({ 'c1-whose': 'done' })
+  })
+
+  it("crosses c1-today in present mode on a tap of the trash's locked check", () => {
+    story().init('present')
+    story().begin()
+    emit({ type: 'ui.tap', target: 'home.chore.trash.check', screen: 'home' })
+    expect(story().crossed).toEqual({ 'c1-today': 'done' })
+  })
+
+  it('crosses c4-catchup from the calendar, and c4-priya on any of her chores, even a locked calendar row', () => {
+    story().init('present')
+    story().jumpTo(3)
+    useApp.getState().selectTab('calendar')
+    expect(story().crossed['c4-catchup']).toBe('done')
+    emit({ type: 'ui.tap', target: 'calendar.chore.vacuum', screen: 'calendar' })
+    expect(story().crossed['c4-priya']).toBeUndefined()
+    emit({ type: 'ui.tap', target: 'calendar.chore.fridge', screen: 'calendar' })
+    expect(story().crossed['c4-priya']).toBe('done')
+  })
+
+  it("crosses c4-priya when the plants were given to Priya and opened", () => {
+    story().init('present')
+    useApp.getState().addChore({ name: 'Water plants', day: 'Thu', owner: 'priya' })
+    story().jumpTo(3)
+    useApp.getState().selectTab('hive')
+    const plants = useApp.getState().chores.find((c) => c.name === 'Water plants')!
+    useApp.getState().push({ id: 'chore', choreId: plants.id })
+    expect(story().crossed['c4-priya']).toBe('done')
   })
 
   it('keeps the reminder quiz hidden until the trash banner first shows', () => {
