@@ -69,7 +69,8 @@ export const CHAPTERS: Chapter[] = [
     title: 'Wednesday, 6:40 pm',
     situation: "Priya texted — the plants are thirsty and she's still away.",
     clock: { day: 'Wed', time: '18:40' },
-    enter: () => startTrashReminder(),
+    // Present mode drops the banner only from the desk's "send the bins reminder" control.
+    enter: (mode) => startTrashReminder({ timed: mode === 'test' }),
     // Logging the vacuum hides its swap; swapping the trash loses the bins; the vacuum swap is ch3's.
     locks: ['*.chore.vacuum.check', 'chore.vacuum.log', 'chore.*.swap'],
     items: [

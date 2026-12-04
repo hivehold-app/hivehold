@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emit, subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
 import { useApp } from '@/app/store'
-import { REMINDER, startTrashReminder } from '@/app/reminders'
+import { REMINDER, startTrashReminder, triggerTrashReminder } from '@/app/reminders'
 
 let events: BusEvent[] = []
 let unsubscribe: () => void
@@ -106,5 +106,50 @@ describe('trash reminder', () => {
     expect(trashNotif()).toBeUndefined()
     vi.advanceTimersByTime(REMINDER.repeatMs * 3)
     expect(shown()).toBe(1)
+  })
+})
+
+describe('trash reminder, untimed (present mode)', () => {
+  beforeEach(() => {
+    stop()
+    stop = startTrashReminder({ timed: false })
+  })
+
+  it('never drops on its own, add sheet or not', () => {
+    emit({ type: 'sheet.opened', id: 'add' })
+    vi.advanceTimersByTime(REMINDER.fallbackMs * 10)
+    expect(shown()).toBe(0)
+  })
+
+  it('drops once per trigger, collapses after 8 s, and never repeats', () => {
+    triggerTrashReminder()
+    expect(shown()).toBe(1)
+    vi.advanceTimersByTime(REMINDER.collapseMs)
+    expect(trashNotif()?.collapsed).toBe(true)
+    vi.advanceTimersByTime(REMINDER.repeatMs * 3)
+    expect(shown()).toBe(1)
+    triggerTrashReminder()
+    expect(shown()).toBe(2)
+    expect(trashNotif()?.collapsed).toBe(false)
+  })
+
+  it('a snooze only dismisses the banner', () => {
+    triggerTrashReminder()
+    useApp.getState().notificationAction('trash', 'snooze')
+    expect(trashNotif()).toBeUndefined()
+    vi.advanceTimersByTime(REMINDER.snoozeMs * 3)
+    expect(shown()).toBe(1)
+  })
+
+  it('does nothing once the trash is logged', () => {
+    useApp.getState().logChore('trash', 'home')
+    triggerTrashReminder()
+    expect(shown()).toBe(0)
+  })
+
+  it('does nothing once the reminder has stopped (the page turned)', () => {
+    stop()
+    triggerTrashReminder()
+    expect(shown()).toBe(0)
   })
 })

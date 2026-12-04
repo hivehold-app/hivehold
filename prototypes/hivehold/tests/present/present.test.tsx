@@ -75,6 +75,21 @@ describe('PresentApp', () => {
     expect(screen.getByRole('button', { name: 'stuck?' })).toBeInTheDocument()
   })
 
+  it('on bins night, drops the trash banner only from the desk control', () => {
+    vi.useFakeTimers()
+    render(<PresentApp />)
+    openNotebook()
+    const remind = () => screen.queryByRole('button', { name: '🔔 send the bins reminder' })
+    expect(remind()).toBeNull()
+    act(() => useStory.getState().jumpTo(1))
+    act(() => vi.advanceTimersByTime(60_000))
+    expect(useApp.getState().notifications).toHaveLength(0)
+    fireEvent.click(remind()!)
+    expect(useApp.getState().notifications.map((n) => n.id)).toEqual(['trash'])
+    act(() => useApp.getState().notificationAction('trash', 'log'))
+    expect(remind()).toBeNull()
+  })
+
   it('toggles sound, on by default', () => {
     render(<PresentApp />)
     fireEvent.click(screen.getByRole('button', { name: 'sound: on' }))
