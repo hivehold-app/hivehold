@@ -40,5 +40,7 @@ export type Chapter = {
   clock: Clock
   enter?: (mode: Mode) => (() => void) | void // returns its cleanup, run when the chapter ends
   locks?: string[] // tap-id patterns locked while this chapter is open (spec §6.4)
+  // Present mode's free roam keeps only these: guards against making a later page impossible.
+  presentLocks?: string[]
   items: Item[]
 }
