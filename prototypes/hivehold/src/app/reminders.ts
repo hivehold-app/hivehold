@@ -20,11 +20,18 @@ const TRASH_NOTIFICATION: Notification = {
 const noop = () => {}
 
 // The running reminder's show() when it was started untimed (present mode),
-// so the desk's "send the bins reminder" control can drop the banner.
+// so the desk's "send reminder" control can drop the banner.
 let manualShow: (() => void) | null = null
+let cancelLooseCollapse = noop
 
+// Present mode's desk control, available on every page. On bins night it goes
+// through the chapter's reminder; anywhere else it drops a one-off banner that
+// collapses the same way.
 export function triggerTrashReminder(): void {
-  manualShow?.()
+  if (manualShow) return manualShow()
+  cancelLooseCollapse()
+  useApp.getState().showNotification(TRASH_NOTIFICATION)
+  cancelLooseCollapse = later(REMINDER.collapseMs, () => useApp.getState().collapseNotification('trash'))
 }
 
 // Spec §6.2 chapter 2: the first banner drops 5 s after the add sheet opens or

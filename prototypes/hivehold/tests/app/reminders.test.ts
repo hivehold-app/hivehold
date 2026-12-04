@@ -141,15 +141,23 @@ describe('trash reminder, untimed (present mode)', () => {
     expect(shown()).toBe(1)
   })
 
-  it('does nothing once the trash is logged', () => {
-    useApp.getState().logChore('trash', 'home')
-    triggerTrashReminder()
-    expect(shown()).toBe(0)
-  })
-
-  it('does nothing once the reminder has stopped (the page turned)', () => {
+  it('with no reminder running (another page), drops a one-off banner that collapses and never repeats', () => {
     stop()
     triggerTrashReminder()
-    expect(shown()).toBe(0)
+    expect(shown()).toBe(1)
+    vi.advanceTimersByTime(REMINDER.collapseMs)
+    expect(trashNotif()?.collapsed).toBe(true)
+    vi.advanceTimersByTime(REMINDER.repeatMs * 3)
+    expect(shown()).toBe(1)
+  })
+
+  it('once the trash is logged, "Log it" just takes the banner down', () => {
+    useApp.getState().logChore('trash', 'home')
+    const { streak } = useApp.getState().people.find((p) => p.id === 'maya')!
+    triggerTrashReminder()
+    expect(shown()).toBe(1)
+    useApp.getState().notificationAction('trash', 'log')
+    expect(trashNotif()).toBeUndefined()
+    expect(useApp.getState().people.find((p) => p.id === 'maya')!.streak).toBe(streak)
   })
 })

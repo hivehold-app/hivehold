@@ -75,19 +75,24 @@ describe('PresentApp', () => {
     expect(screen.getByRole('button', { name: 'stuck?' })).toBeInTheDocument()
   })
 
-  it('on bins night, drops the trash banner only from the desk control', () => {
+  it('drops the trash banner only from the desk control, on any page', () => {
     vi.useFakeTimers()
     render(<PresentApp />)
+    const remind = () => fireEvent.click(screen.getByRole('button', { name: '🔔 send reminder' }))
+    const banners = () => useApp.getState().notifications.map((n) => n.id)
+    remind() // the cover
+    expect(banners()).toEqual(['trash'])
+    act(() => useApp.getState().dismissNotification('trash'))
     openNotebook()
-    const remind = () => screen.queryByRole('button', { name: '🔔 send the bins reminder' })
-    expect(remind()).toBeNull()
     act(() => useStory.getState().jumpTo(1))
     act(() => vi.advanceTimersByTime(60_000))
-    expect(useApp.getState().notifications).toHaveLength(0)
-    fireEvent.click(remind()!)
-    expect(useApp.getState().notifications.map((n) => n.id)).toEqual(['trash'])
+    expect(banners()).toEqual([])
+    remind() // bins night
+    expect(banners()).toEqual(['trash'])
     act(() => useApp.getState().notificationAction('trash', 'log'))
-    expect(remind()).toBeNull()
+    act(() => useStory.getState().jumpTo(3))
+    remind() // a later page, trash already out
+    expect(banners()).toEqual(['trash'])
   })
 
   it('toggles sound, on by default', () => {

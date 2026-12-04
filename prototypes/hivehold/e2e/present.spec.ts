@@ -17,13 +17,13 @@ test('present mode: the optimal path ends with a happy hive', async ({ page }) =
   await tap(page, 'chore.back')
   await tap(page, 'home.meter')
 
-  // Chapter 2: plants on Thursday, then send the bins reminder from the desk and answer it.
+  // Chapter 2: plants on Thursday, then send the reminder from the desk and answer it.
   await expect(page.getByText('Wednesday, 6:40 pm')).toBeVisible()
   await tap(page, 'home.add')
   await tap(page, 'add.suggest.water-plants')
   await tap(page, 'add.day.Thu')
   await tap(page, 'add.save')
-  await page.getByRole('button', { name: '🔔 send the bins reminder' }).click()
+  await page.getByRole('button', { name: '🔔 send reminder' }).click()
   await tap(page, 'banner.trash.log')
 
   // Chapter 3: ask Jordan to cover the vacuuming; the page turns once Jordan says yes.
