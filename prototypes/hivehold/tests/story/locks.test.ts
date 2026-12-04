@@ -7,7 +7,8 @@ import { useApp } from '@/app/store'
 import { HiveholdApp } from '@/app/HiveholdApp'
 import { triggerTrashReminder } from '@/app/reminders'
 import { CHAPTERS } from '@/story/chapters'
-import { FLIP_DELAY_MS, FLIP_MS, useStory } from '@/story/engine'
+import { FLIP_DELAY_MS, FLIP_MS, resolveItems, useStory } from '@/story/engine'
+import type { Chapter } from '@/story/types'
 
 // canvas-confetti needs a real canvas.
 vi.mock('@/app/celebrate', () => ({ hexConfetti: vi.fn() }))
@@ -43,7 +44,9 @@ afterEach(() => {
 })
 
 describe('chapter locks', () => {
+  // The strict out-of-order locks are Test mode's; Present mode is free roam (below).
   it('locks check-off and add on the cover and in chapter 1', () => {
+    act(() => story().init('test'))
     for (const start of [false, true]) {
       if (start) act(() => story().begin())
       events = []
@@ -56,6 +59,7 @@ describe('chapter locks', () => {
   })
 
   it('chapter 2: vacuum check and all swaps locked, trash check-off open', () => {
+    act(() => story().init('test'))
     jumpTo(1)
     tap('home.chore.vacuum.check')
     expect(lockedTaps()).toEqual(['home.chore.vacuum.check'])
@@ -73,6 +77,7 @@ describe('chapter locks', () => {
   })
 
   it('restart() puts the cover back under chapter 1\'s locks', () => {
+    act(() => story().init('test'))
     jumpTo(3)
     expect(useApp.getState().locks).toEqual([])
     act(() => story().restart())
@@ -155,5 +160,60 @@ describe('back to Home on chapter start', () => {
     expect(story().crossed['c4-catchup']).toBeUndefined()
     tap('tab.hive')
     expect(story().crossed['c4-catchup']).toBe('done')
+  })
+})
+
+describe('present mode free roam', () => {
+  it('leaves add, check-off and swap open on the cover and every page, guarding only the vacuum before chapter 3', () => {
+    for (const index of [-1, 0, 1, 2]) {
+      if (index >= 0) jumpTo(index)
+      events = []
+      tap('home.add')
+      expect(useApp.getState().sheet).toEqual({ id: 'add' })
+      act(() => useApp.getState().goHome())
+      openChore('trash')
+      tap('chore.trash.swap')
+      expect(useApp.getState().sheet).toEqual({ id: 'swap', choreId: 'trash' })
+      act(() => useApp.getState().goHome())
+      tap('home.chore.vacuum.check')
+      expect(lockedTaps()).toEqual(['home.chore.vacuum.check'])
+      expect(chore('vacuum').doneAt).toBeUndefined()
+    }
+  })
+
+  it('logs the trash on the first page, and crosses it when chapter 2 opens', () => {
+    act(() => story().begin())
+    tap('home.chore.trash.check')
+    expect(chore('trash').doneAt).toBeDefined()
+    jumpTo(1)
+    expect(story().crossed['c2-bins']).toBe('done')
+  })
+
+  it('crosses a page\'s lines in any order, ignoring `after`', () => {
+    const ch: Chapter = {
+      id: 'ch1',
+      taskIds: ['T1'],
+      title: 't',
+      situation: 's',
+      clock: { day: 'Wed', time: '8:15' },
+      items: [
+        { kind: 'action', id: 'a', text: 'a', taskId: 'T1', done: (e) => e.type === 'tab.selected' && e.tab === 'hive' },
+        {
+          kind: 'action',
+          id: 'b',
+          text: 'b',
+          taskId: 'T1',
+          after: 'a',
+          hiddenWhileBlocked: true,
+          done: (e) => e.type === 'tab.selected' && e.tab === 'calendar',
+        },
+      ],
+    }
+    expect(resolveItems(ch, 'present').some((i) => i.after)).toBe(false)
+    expect(resolveItems(ch, 'test')[1].after).toBe('a')
+    act(() => story().init('present', [ch]))
+    act(() => story().begin())
+    tap('tab.calendar')
+    expect(story().crossed).toEqual({ b: 'done' })
   })
 })

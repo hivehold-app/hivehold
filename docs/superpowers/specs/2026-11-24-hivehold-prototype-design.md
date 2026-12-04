@@ -306,9 +306,11 @@ All five tabs render; only focus areas go deep.
 
 ### 6.4 Out-of-order actions
 
-**Rule:** a tester must never be able to complete a later chapter's goal early, or do something that makes a later chapter impossible. Anything that would is locked (standard locked behaviour above) until its chapter opens. This holds in both modes, so the facilitator's Skip is a last resort, not a recovery tool.
+**Rule (Test mode):** a tester must never be able to complete a later chapter's goal early, or do something that makes a later chapter impossible. Anything that would is locked (standard locked behaviour above) until its chapter opens, so the facilitator's Skip is a last resort, not a recovery tool.
 
-Each chapter lists its locks as tap-id patterns, where `*` matches one dot-separated segment (`*.chore.*.check` matches `home.chore.trash.check` and `hive.chore.vacuum.check`). The cover page uses chapter 1's locks; the ending page has none.
+**Present mode is free roam (decision, Dec 4).** Booth visitors can explore and do anything, in any order. A page's lines cross in any order (no line waits on another), and a goal met on an earlier page crosses as soon as its page opens. The only lock kept (a chapter's `presentLocks`) is the vacuum's check-off and log through chapter 3, because logging it hides its swap and leaves chapter 3 impossible.
+
+Each chapter lists its locks as tap-id patterns, where `*` matches one dot-separated segment (`*.chore.*.check` matches `home.chore.trash.check` and `hive.chore.vacuum.check`). The cover page uses chapter 1's locks; the ending page has none. The table is Test mode's.
 
 | Chapter | Locked | Why |
 |---|---|---|

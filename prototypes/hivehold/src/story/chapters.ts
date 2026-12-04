@@ -21,6 +21,10 @@ const touchedOwnedBy = (owner: string) => (e: BusEvent) => {
 const reminderArrived = (e: BusEvent) =>
   (e.type === 'notification.shown' && e.id === 'trash') || (e.type === 'chore.logged' && e.choreId === 'trash')
 const vacuumIsJordans = (app: AppState) => choreById(app, 'vacuum')?.owner === 'jordan'
+// Present mode is free roam: anything goes, in any order, and a goal met on an
+// earlier page crosses when its page opens. The one exception: logging the
+// vacuum before chapter 3 hides its swap, leaving that page impossible.
+const VACUUM_GUARD = ['*.chore.vacuum.check', 'chore.vacuum.log']
 
 // The four notepad pages (spec §6.2). Copy stays label-free: no app button names.
 export const CHAPTERS: Chapter[] = [
@@ -32,6 +36,7 @@ export const CHAPTERS: Chapter[] = [
     clock: { day: 'Wed', time: '8:15' },
     // Read-only: anything here would cross a later chapter's item early.
     locks: ['*.add', '*.chore.*.check', 'chore.*.log', 'chore.*.swap'],
+    presentLocks: VACUUM_GUARD,
     items: [
       {
         kind: 'quiz',
@@ -85,6 +90,7 @@ export const CHAPTERS: Chapter[] = [
     enter: (mode) => startTrashReminder({ timed: mode === 'test' }),
     // Logging the vacuum hides its swap; swapping the trash loses the bins; the vacuum swap is ch3's.
     locks: ['*.chore.vacuum.check', 'chore.vacuum.log', 'chore.*.swap'],
+    presentLocks: VACUUM_GUARD,
     items: [
       {
         kind: 'action',
@@ -127,7 +133,8 @@ export const CHAPTERS: Chapter[] = [
     situation: "Exams Thursday and Friday. You won't have time to vacuum.",
     clock: { day: 'Wed', time: '21:05' },
     // Logging the vacuum instead of swapping it would make this page impossible.
-    locks: ['*.chore.vacuum.check', 'chore.vacuum.log'],
+    locks: VACUUM_GUARD,
+    presentLocks: VACUUM_GUARD,
     items: [
       {
         kind: 'action',

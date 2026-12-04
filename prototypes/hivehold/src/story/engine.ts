@@ -26,26 +26,32 @@ export type StoryActions = {
 }
 
 // Present mode has no quizzes: each becomes its presentAlt action (same id and
-// text unless the alt overrides the text), or is dropped.
+// text unless the alt overrides the text), or is dropped. It is also free roam,
+// so its lines cross in any order: no item waits on another.
 export function resolveItems(ch: Chapter, mode: Mode): Item[] {
   if (mode === 'test') return ch.items
-  const items = ch.items.flatMap((item): Item[] => {
-    if (item.kind === 'action') return [item]
-    if (!item.presentAlt) return []
-    const { text, ...alt } = item.presentAlt
-    const action: ActionItem = { ...alt, kind: 'action', id: item.id, text: text ?? item.text, taskId: item.taskId }
-    if (item.after) action.after = item.after
+  return ch.items.flatMap((item): Item[] => {
+    const action: ActionItem | undefined =
+      item.kind === 'action'
+        ? { ...item }
+        : item.presentAlt && {
+            ...item.presentAlt,
+            kind: 'action',
+            id: item.id,
+            text: item.presentAlt.text ?? item.text,
+            taskId: item.taskId,
+          }
+    if (!action) return []
+    delete action.after
+    delete action.hiddenWhileBlocked
     return [action]
   })
-  // An item that followed a dropped quiz would stay blocked forever.
-  const ids = new Set(items.map((i) => i.id))
-  return items.map((item) => {
-    if (!item.after || ids.has(item.after)) return item
-    const copy = { ...item }
-    delete copy.after
-    return copy
-  })
 }
+
+// Test mode locks anything done out of order (spec §6.4); Present mode only
+// what would make a later page impossible.
+export const locksFor = (ch: Chapter | undefined, mode: Mode): string[] =>
+  (mode === 'present' ? ch?.presentLocks : ch?.locks) ?? []
 
 // An item also stays hidden while the item it follows is, so a follow-up line
 // can't give away a reminder that hasn't arrived yet. `seen` stops an `after`
@@ -92,13 +98,13 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
   })
 
   // The cover uses chapter 1's locks.
-  const lockCover = (): void => useApp.getState().setLocks(chapters[0]?.locks ?? [])
+  const lockCover = (): void => useApp.getState().setLocks(locksFor(chapters[0], get().mode))
 
   const startChapter = (index: number): void => {
     const ch = chapters[index]
     // Every chapter starts from the same screen with its own locks (spec §6.4).
     const { setLocks, goHome, setClock, setQueen } = useApp.getState()
-    setLocks(ch.locks ?? [])
+    setLocks(locksFor(ch, get().mode))
     goHome()
     setClock(ch.clock)
     setQueen(greetingFor(ch.clock), 'cheerful')
