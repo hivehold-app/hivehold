@@ -1,5 +1,5 @@
 import { startTrashReminder } from '@/app/reminders'
-import type { AppState } from '@/app/store'
+import { useApp, type AppState } from '@/app/store'
 import type { BusEvent } from '@/events/types'
 import type { Chapter } from './types'
 
@@ -7,6 +7,16 @@ const openedChore = (choreId: string) => (e: BusEvent) =>
   e.type === 'screen.opened' && e.screen === 'chore' && e.choreId === choreId
 
 const choreById = (app: AppState, id: string) => app.chores.find((c) => c.id === id)
+// The chore a tap landed on, if any: `home.chore.trash.check`, `calendar.chore.fridge`.
+// Locked controls count, so pointing at the row is enough on the booth demo.
+const tappedChoreId = (e: BusEvent): string | undefined =>
+  e.type === 'ui.tap' ? /(?:^|\.)chore\.([^.]+)/.exec(e.target)?.[1] : undefined
+// Opened, or tapped where the row can't open (the calendar's rows are locked).
+const touchedChore = (choreId: string) => (e: BusEvent) => openedChore(choreId)(e) || tappedChoreId(e) === choreId
+const touchedOwnedBy = (owner: string) => (e: BusEvent) => {
+  const id = e.type === 'screen.opened' && e.screen === 'chore' ? e.choreId : tappedChoreId(e)
+  return !!id && choreById(useApp.getState(), id)?.owner === owner
+}
 // Logging the trash before the banner ever drops stops the reminder, so it reveals too.
 const reminderArrived = (e: BusEvent) =>
   (e.type === 'notification.shown' && e.id === 'trash') || (e.type === 'chore.logged' && e.choreId === 'trash')
@@ -29,7 +39,7 @@ export const CHAPTERS: Chapter[] = [
         text: 'which household chore is overdue?',
         taskId: 'T1',
         quizId: 'late-what',
-        presentAlt: { done: openedChore('bathroom'), hint: "Find the chore that's marked late and open it." },
+        presentAlt: { done: touchedChore('bathroom'), hint: "Find the chore that's marked late and open it." },
       },
       {
         kind: 'quiz',
@@ -38,7 +48,9 @@ export const CHAPTERS: Chapter[] = [
         taskId: 'T1',
         quizId: 'late-whose',
         presentAlt: {
-          done: (e) => e.type === 'screen.opened' && e.screen === 'hive',
+          // The late row on Home already shows Sam's avatar and the chore it
+          // opens names him, so the presenter needn't detour to the Hive tab.
+          done: (e) => (e.type === 'screen.opened' && e.screen === 'hive') || touchedChore('bathroom')(e),
           hint: "The hexagon tab lists every bee's chores — find whose one is marked late.",
         },
       },
@@ -48,7 +60,7 @@ export const CHAPTERS: Chapter[] = [
         text: 'which of your chores is due today?',
         taskId: 'T1',
         quizId: 'today-mine',
-        presentAlt: { done: openedChore('trash'), hint: "Your own chores sit at the top — open tonight's one." },
+        presentAlt: { done: touchedChore('trash'), hint: "Your own chores sit at the top — open tonight's one." },
       },
       {
         kind: 'quiz',
@@ -158,7 +170,8 @@ export const CHAPTERS: Chapter[] = [
         text: "catch up on who's doing what",
         taskId: 'T4',
         hint: 'The honeycomb along the bottom shows the whole household.',
-        done: (e) => e.type === 'tab.selected' && e.tab === 'hive',
+        // The calendar also lays out the whole household's week.
+        done: (e) => e.type === 'tab.selected' && (e.tab === 'hive' || e.tab === 'calendar'),
       },
       {
         kind: 'quiz',
@@ -166,7 +179,8 @@ export const CHAPTERS: Chapter[] = [
         text: "what's on priya's list this week?",
         taskId: 'T4',
         quizId: 'priya-list',
-        presentAlt: { done: openedChore('fridge'), hint: "Priya's chores are on the hive tab — open her fridge one." },
+        // Any of Priya's chores (the plants may be hers too), from any tab.
+        presentAlt: { done: touchedOwnedBy('priya'), hint: "Priya's chores are on the hive tab — open her fridge one." },
       },
       {
         kind: 'quiz',

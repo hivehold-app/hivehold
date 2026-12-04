@@ -46,7 +46,8 @@ describe('PresentApp', () => {
     openNotebook()
     fireEvent.click(screen.getByRole('button', { name: 'stuck?' }))
     act(() => emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'bathroom' }))
-    expect(screen.getByText("The hexagon tab lists every bee's chores — find whose one is marked late.")).toBeInTheDocument()
+    // Opening the late chore answers both "which" and "whose", so the hint skips to the trash.
+    expect(screen.getByText("Your own chores sit at the top — open tonight's one.")).toBeInTheDocument()
   })
 
   it('"start over" resets the story to the cover', () => {

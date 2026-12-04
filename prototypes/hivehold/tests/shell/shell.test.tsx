@@ -62,7 +62,7 @@ describe('Shell', () => {
       act(() => emit({ type: 'screen.opened', screen: 'chore', via: 'push', choreId: 'bathroom' }))
       const strikes = [...line(CH1[0])!.querySelectorAll<SVGElement>('[data-scribble]')]
       expect(strikes.map((s) => s.style.top)).toEqual(['5px', '39px'])
-      expect(line(CH1[1])!.querySelector('[data-scribble]')).toBeNull()
+      expect(line(CH1[2])!.querySelector('[data-scribble]')).toBeNull()
     } finally {
       height.mockRestore()
       width.mockRestore()
