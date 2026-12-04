@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { triggerTrashReminder } from '@/app/reminders'
 import { useStory } from '@/story/engine'
 import { sound } from '@/shell/sound'
 
 const LINK = 'text-graphite underline decoration-graphite/40 underline-offset-4 hover:text-ink'
 
-// Small handwritten controls on the desk under the notepad.
+// Small handwritten controls on the desk under the notepad. Present mode has no
+// timed reminder, so "send reminder" is how the bins banner drops, on any page.
 export function PresentControls() {
   const [soundOn, setSoundOn] = useState(sound.enabled)
 
@@ -20,6 +22,9 @@ export function PresentControls() {
       </button>
       <button type="button" onClick={toggleSound} className={LINK}>
         {soundOn ? 'sound: on' : 'sound: off'}
+      </button>
+      <button type="button" onClick={triggerTrashReminder} className={LINK}>
+        🔔 send reminder
       </button>
     </div>
   )

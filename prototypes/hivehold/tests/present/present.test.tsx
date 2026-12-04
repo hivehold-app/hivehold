@@ -75,6 +75,26 @@ describe('PresentApp', () => {
     expect(screen.getByRole('button', { name: 'stuck?' })).toBeInTheDocument()
   })
 
+  it('drops the trash banner only from the desk control, on any page', () => {
+    vi.useFakeTimers()
+    render(<PresentApp />)
+    const remind = () => fireEvent.click(screen.getByRole('button', { name: '🔔 send reminder' }))
+    const banners = () => useApp.getState().notifications.map((n) => n.id)
+    remind() // the cover
+    expect(banners()).toEqual(['trash'])
+    act(() => useApp.getState().dismissNotification('trash'))
+    openNotebook()
+    act(() => useStory.getState().jumpTo(1))
+    act(() => vi.advanceTimersByTime(60_000))
+    expect(banners()).toEqual([])
+    remind() // bins night
+    expect(banners()).toEqual(['trash'])
+    act(() => useApp.getState().notificationAction('trash', 'log'))
+    act(() => useStory.getState().jumpTo(3))
+    remind() // a later page, trash already out
+    expect(banners()).toEqual(['trash'])
+  })
+
   it('toggles sound, on by default', () => {
     render(<PresentApp />)
     fireEvent.click(screen.getByRole('button', { name: 'sound: on' }))

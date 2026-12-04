@@ -19,10 +19,27 @@ const TRASH_NOTIFICATION: Notification = {
 
 const noop = () => {}
 
+// The running reminder's show() when it was started untimed (present mode),
+// so the desk's "send reminder" control can drop the banner.
+let manualShow: (() => void) | null = null
+let cancelLooseCollapse = noop
+
+// Present mode's desk control, available on every page. On bins night it goes
+// through the chapter's reminder; anywhere else it drops a one-off banner that
+// collapses the same way.
+export function triggerTrashReminder(): void {
+  if (manualShow) return manualShow()
+  cancelLooseCollapse()
+  useApp.getState().showNotification(TRASH_NOTIFICATION)
+  cancelLooseCollapse = later(REMINDER.collapseMs, () => useApp.getState().collapseNotification('trash'))
+}
+
 // Spec §6.2 chapter 2: the first banner drops 5 s after the add sheet opens or
 // at 20 s, whichever comes first; it collapses after 8 s and re-drops every
 // 30 s (or once 20 s after a snooze) until trash is logged.
-export function startTrashReminder(): () => void {
+// With `timed: false` (present mode) nothing drops on its own: each banner
+// comes from triggerTrashReminder(), and it still collapses after 8 s.
+export function startTrashReminder({ timed = true }: { timed?: boolean } = {}): () => void {
   if (useApp.getState().chores.find((c) => c.id === 'trash')?.doneAt) return noop
 
   let cancelFallback = noop
@@ -38,13 +55,13 @@ export function startTrashReminder(): () => void {
     cancelCollapse()
     useApp.getState().showNotification(TRASH_NOTIFICATION)
     cancelCollapse = later(REMINDER.collapseMs, () => useApp.getState().collapseNotification('trash'))
-    cancelNext = later(REMINDER.repeatMs, show)
+    if (timed) cancelNext = later(REMINDER.repeatMs, show)
   }
 
   const unsubscribe = subscribe((e) => {
-    if (e.type === 'sheet.opened' && e.id === 'add' && !shownOnce && !cancelAfterSheet) {
+    if (e.type === 'sheet.opened' && e.id === 'add' && timed && !shownOnce && !cancelAfterSheet) {
       cancelAfterSheet = later(REMINDER.afterSheetMs, show)
-    } else if (e.type === 'notification.action' && e.id === 'trash' && e.action === 'snooze') {
+    } else if (e.type === 'notification.action' && e.id === 'trash' && e.action === 'snooze' && timed) {
       cancelNext()
       cancelCollapse()
       cancelNext = later(REMINDER.snoozeMs, show)
@@ -62,9 +79,11 @@ export function startTrashReminder(): () => void {
     cancelAfterSheet?.()
     cancelNext()
     cancelCollapse()
+    if (manualShow === show) manualShow = null
   }
 
-  cancelFallback = later(REMINDER.fallbackMs, show)
+  if (timed) cancelFallback = later(REMINDER.fallbackMs, show)
+  else manualShow = show
   // The chapter's cleanup also takes down a banner still showing, so it can't
   // be tapped on a later page (a late log there would reset Maya's streak).
   return () => {

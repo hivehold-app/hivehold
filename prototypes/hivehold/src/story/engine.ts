@@ -103,7 +103,7 @@ export const useStory = create<StoryState & StoryActions>()((set, get) => {
     setClock(ch.clock)
     setQueen(greetingFor(ch.clock), 'cheerful')
     set({ phase: 'chapter', index, items: resolveItems(ch, get().mode), crossed: {}, revealed: {} })
-    cleanup = ch.enter?.() ?? null
+    cleanup = ch.enter?.(get().mode) ?? null
     emit({ type: 'story.chapterStarted', chapterId: ch.id })
     // Goals already met (e.g. trash logged back in ch1, or on resume) would
     // otherwise never cross, since their events have passed. Item order lets a

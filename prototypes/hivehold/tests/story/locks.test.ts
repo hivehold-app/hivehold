@@ -5,7 +5,7 @@ import { subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
 import { useApp } from '@/app/store'
 import { HiveholdApp } from '@/app/HiveholdApp'
-import { REMINDER } from '@/app/reminders'
+import { triggerTrashReminder } from '@/app/reminders'
 import { CHAPTERS } from '@/story/chapters'
 import { FLIP_DELAY_MS, FLIP_MS, useStory } from '@/story/engine'
 
@@ -91,9 +91,8 @@ describe('chapter locks', () => {
   })
 
   it('chapter 2: the reminder banner still logs the trash', () => {
-    vi.useFakeTimers()
     jumpTo(1)
-    act(() => vi.advanceTimersByTime(REMINDER.fallbackMs))
+    act(() => triggerTrashReminder())
     tap('banner.trash.log')
     expect(lockedTaps()).toEqual([])
     expect(chore('trash').doneAt).toBeDefined()

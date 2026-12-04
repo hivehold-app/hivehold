@@ -288,8 +288,12 @@ export const useApp = create<AppState & AppActions>()((set, get) => ({
 
   notificationAction(id, action) {
     emit({ type: 'notification.action', id, action })
-    if (action === 'log') get().logChore('trash', 'banner')
-    else if (action === 'snooze') get().dismissNotification(id)
+    if (action === 'log') {
+      get().logChore('trash', 'banner')
+      // Trash already logged (present mode can send the banner any time): logging
+      // is a no-op, so take the banner down here instead.
+      if (get().notifications.some((n) => n.id === id)) get().dismissNotification(id)
+    } else if (action === 'snooze') get().dismissNotification(id)
     else if (id === 'trash') get().tapLocked(`banner.${id}.swap`)
   },
 

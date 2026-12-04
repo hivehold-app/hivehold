@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emit, subscribe } from '@/events/bus'
 import type { BusEvent } from '@/events/types'
 import { useApp } from '@/app/store'
-import { REMINDER, SWAP_REPLY_MS } from '@/app/reminders'
+import { REMINDER, SWAP_REPLY_MS, triggerTrashReminder } from '@/app/reminders'
 import { CHAPTERS } from '@/story/chapters'
 import { FLIP_DELAY_MS, FLIP_MS, resolveItems, useStory, visibleItems } from '@/story/engine'
 
@@ -81,11 +81,13 @@ describe('story engine', () => {
     expect(story().crossed['c2-bins']).toBeUndefined()
   })
 
-  it('shows the log line in present mode once the banner drops', () => {
+  it('shows the log line in present mode once the banner is sent (never on a timer)', () => {
     story().init('present')
     story().jumpTo(1)
     expect(visibleIds()).not.toContain('c2-bins')
-    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    vi.advanceTimersByTime(REMINDER.fallbackMs * 5)
+    expect(visibleIds()).not.toContain('c2-bins')
+    triggerTrashReminder()
     expect(visibleIds()).toContain('c2-bins')
     useApp.getState().logChore('trash', 'banner')
     expect(story().crossed['c2-bins']).toBe('done')
@@ -260,7 +262,7 @@ describe('story engine', () => {
     story().restart()
     story().begin()
     story().jumpTo(1)
-    vi.advanceTimersByTime(REMINDER.fallbackMs)
+    triggerTrashReminder()
     expect(trashShown()).toBe(1)
   })
 
