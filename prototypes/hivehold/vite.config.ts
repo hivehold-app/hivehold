@@ -15,6 +15,8 @@ function appVersion(): string {
 }
 
 export default defineConfig({
+  // Relative asset URLs, so the build works under a subpath such as GitHub Pages' /hivehold/.
+  base: './',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
